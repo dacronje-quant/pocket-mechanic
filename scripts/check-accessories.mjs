@@ -122,6 +122,8 @@ try{
   await offlinePage.waitForFunction(()=>window.pm?.ready&&window.pm.hot['slot-hat']);
   await offlinePage.evaluate(()=>navigator.serviceWorker.ready);
   await offlinePage.waitForFunction(()=>navigator.serviceWorker.controller);
+  // The worker caches the full art catalogue politely, a little after the game settles: wait for it.
+  await offlinePage.waitForFunction(async()=>{const name=(await caches.keys()).find(key=>key.startsWith('pm-'));if(!name)return false;const c=await caches.open(name),m=await c.match(new URL('./art/manifest.json',location.href).href);if(!m)return false;for(const f of new Set(Object.values((await m.json()).images)))if(!await c.match(new URL('./art/'+f,location.href).href))return false;return true;},null,{timeout:240000,polling:1000});
   const offlineCache=await offlinePage.evaluate(async()=>{
     const key=(await caches.keys()).find(key=>key.startsWith('pm-')),cache=await caches.open(key),files=(await(await cache.match(new URL('./art/manifest.json',location.href).href)).json()).images;
     const accessories=Object.values(files).filter(file=>file.startsWith('accessories/'));

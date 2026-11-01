@@ -64,10 +64,21 @@ if (rotate) {
   rotate.addEventListener('click', () => document.body.classList.add('rotate-ok'));
 }
 
-// Offline support / "Install app" on Android. Only in the built site, so the
-// dev server never serves stale cached files.
+// Offline support / "Install app" on Android. Only in the built site, so the dev server never serves
+// stale cached files. The worker is registered once the first screen is up and the browser is idle, so
+// its own downloads can never compete with the art and voices the game needs right now. (If the game
+// somehow never reports ready, it is registered anyway after a while.)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => undefined);
-  });
+  const register = () => void navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+  const whenIdle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(register, { timeout: 8000 }) : register());
+  const settle = () => {
+    const started = Date.now();
+    const poll = window.setInterval(() => {
+      if (!pm.ready && Date.now() - started < 25000) return;
+      window.clearInterval(poll);
+      window.setTimeout(whenIdle, 3000);
+    }, 250);
+  };
+  if (document.readyState === 'complete') settle();
+  else window.addEventListener('load', settle);
 }

@@ -9,7 +9,7 @@ import type { CharId, Mood } from '../content/types';
 import { heart, Kip, star } from './Kip';
 import { DEFAULT_LOOK, TESS_LOOK } from '../content/cosmetics';
 import { CM, drawPatina } from './copperMoss';
-import { withArt } from './generated';
+import { appear, withArt } from './generated';
 import { atlasFrame } from './sprites';
 
 type HairStyle = 'bun' | 'short' | 'curly' | 'pigtails' | 'puffs' | 'long' | 'wild' | 'bald' | 'braid' | 'updo' | 'neat' | 'tuft';
@@ -113,7 +113,7 @@ export class Portrait extends Phaser.GameObjects.Container {
     const creatureIndex = PAINTED_CREATURES.indexOf(this.who);
     const id = this.who === 'nana' ? 'portrait-nana' : this.who === 'clementine' ? 'portrait-clementine' : humanIndex >= 0 ? 'portrait-cast' : creatureIndex >= 0 ? 'portrait-creatures' : undefined;
     if (!id) return;
-    withArt(this.scene, id, (key) => {
+    withArt(this.scene, id, (key, late) => {
       if (!this.active || !this.scene) return;
       const index = humanIndex >= 0 ? humanIndex : creatureIndex;
       // whole figures, cut cleanly out of the sheet (nothing from neighbours, nothing cut off)
@@ -127,7 +127,10 @@ export class Portrait extends Phaser.GameObjects.Container {
       this.portraitArt = image;
       if (this.headOnly) this.y = 0;
       this.add(image);
-      for (const layer of [this.bodyG, this.face, this.mouth, this.lids]) layer.setVisible(false);
+      // a portrait that arrives late fades in over the drawn stand-in, which then steps aside
+      appear(this.scene, image, late, 240, () => {
+        for (const layer of [this.bodyG, this.face, this.mouth, this.lids]) if (layer.active) layer.setVisible(false);
+      });
       this.blinkTimer?.remove();
       this.blinkTimer = undefined;
     });

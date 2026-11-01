@@ -4,7 +4,7 @@ import { mulberry32 } from '../mechanism/rng';
 import type { Backdrop, ThemeId } from '../content/types';
 import { PALETTES } from './palette';
 import { CM, drawCopperPipe, drawLeafSprig, drawPatina, drawTimber } from './copperMoss';
-import { coverImage, withArt } from './generated';
+import { appear, coverImage, withArt } from './generated';
 
 type G = Phaser.GameObjects.Graphics;
 const W = 1280;
@@ -88,10 +88,13 @@ function roomPainting(scene: Phaser.Scene, g: G, id: string): void {
     scene.sys.events.off(Phaser.Scenes.Events.SHUTDOWN, stop);
     if (picture?.scene) picture.destroy();
   });
-  withArt(scene, id, (key) => {
+  withArt(scene, id, (key, late) => {
     if (!alive || !g.scene || !g.active) return;
     picture = coverImage(scene, key, 0, 0, W, H).setDepth(g.depth - 0.01).setName(`painted:${id}`);
-    g.setAlpha(0);
+    // A painting that arrives late fades in over the code-drawn wall, which steps aside afterwards.
+    appear(scene, picture, late, 320, () => {
+      if (g.active) g.setAlpha(0);
+    });
   });
 }
 

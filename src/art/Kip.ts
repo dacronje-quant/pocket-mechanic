@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { cosmeticById, DEFAULT_LOOK, TESS_LOOK, type KipLook } from '../content/cosmetics';
 import { CM } from './copperMoss';
-import { withArt } from './generated';
+import { appear, withArt } from './generated';
 import { atlasFrame, kipFinishTexture } from './sprites';
 import { AccessoryRig } from './Accessories';
 import { trailTexture } from './accessoryMaterials';
@@ -100,12 +100,14 @@ export class Kip extends Phaser.GameObjects.Container {
       this.torso.addAt(this.shellArt, 3);
       this.updateShellArt();
     });
-    withArt(scene, this.variant === 'tess' ? 'tess-modular' : 'kip-modular', (key) => {
+    withArt(scene, this.variant === 'tess' ? 'tess-modular' : 'kip-modular', (key, late) => {
       if (!this.active || !this.scene) return;
       this.dimensionalKey = key;
       this.dimensional = scene.add.image(0, 32, key, atlasFrame(scene, key, 0, 4, 2)).setOrigin(0.5, 1).setDisplaySize(94, 94).setName(`${this.variant}:modular`);
       this.torso.addAt(this.dimensional, 1);
       this.updateShellArt();
+      // a body that arrives while the scene is already showing fades in rather than popping
+      appear(scene, this.dimensional, late, 280);
     });
     // Keep the handle: a looping timer that outlives a destroyed Kip used to throw on
     // `this.scene` (undefined after destroy), which killed Phaser's game loop.

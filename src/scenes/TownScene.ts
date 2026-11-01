@@ -5,7 +5,7 @@
  */
 import Phaser from 'phaser';
 import * as sfx from '../audio/sfx';
-import { withArt, coverImage } from '../art/generated';
+import { appear, withArt, coverImage } from '../art/generated';
 import { CM, drawPatina } from '../art/copperMoss';
 import { badge } from '../art/portraits';
 import { MachineArt } from '../art/objects';
@@ -112,9 +112,10 @@ export class TownScene extends MetaScene {
     // the Tick & Tinker itself, with Kip waving from the window
     this.house(g, 520, 640, 90, 80, 0xd2ba95, 0x946b53, true);
     drawPatina(g, 0, 0, 1280, 720, 2439, 1.8);
-    withArt(this, 'town-map', (key) => {
-      coverImage(this, key, 0, 0, 1280, 720).setDepth(0.01).setName('painted:town-map');
-      g.setVisible(false);
+    withArt(this, 'town-map', (key, late) => {
+      appear(this, coverImage(this, key, 0, 0, 1280, 720).setDepth(0.01).setName('painted:town-map'), late, 320, () => {
+        if (g.active) g.setVisible(false);
+      });
     });
     badge(this, 565, 590, 'kip', 16).setDepth(3);
   }

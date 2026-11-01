@@ -4,6 +4,8 @@
  * start audio from a tap, so scenes call unlockAudio() on the first pointer.
  */
 
+import { offerForOffline } from '../core/offline';
+
 let ctx: AudioContext | null = null;
 let unlocked = false;
 let primed = false;
@@ -150,12 +152,9 @@ export async function loadManifest(): Promise<void> {
     manifestLoaded = true;
     whenUnlocked(() => void preloadEffects());
     flushReady();
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      const files = [...new Set([...Object.values(manifest.voice), ...Object.values(manifest.music), ...Object.values(manifest.sfx).flat()])];
-      void navigator.serviceWorker.ready.then(registration => {
-        registration.active?.postMessage({ type: 'CACHE_AUDIO', files });
-      }).catch(() => undefined);
-    }
+    // The offline copy of every recording is offered, not forced: it waits for a quiet moment and an
+    // unmetered connection (src/core/offline.ts).
+    offerForOffline('audio', [...Object.values(manifest.voice), ...Object.values(manifest.music), ...Object.values(manifest.sfx).flat()]);
   } catch {
     /* no generated audio: recorded audio stays silent */
   }
