@@ -79,7 +79,7 @@ Keep the no-fail rules, Little Tinker reading-free rules and the room-solvabilit
 Good already, leave alone: train tracks, Pipe Maze and power grid layouts, sliding-photo locket,
 valve sorting, star-slide layers, Big Fix chain.
 
-## Phase 7 (optional): Gesture demonstrations
+## Phase 7: Gesture demonstrations (done: `src/ui/handDemo.ts`, see `IMPROVEMENT_PASS_VERIFICATION.md`)
 
 Short animated hand showing "drag this here" or "tap this", first time a room is opened. Most useful in the
 cam rooms and on the bench. Needs your go-ahead.

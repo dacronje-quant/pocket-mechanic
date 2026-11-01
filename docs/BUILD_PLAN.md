@@ -226,6 +226,7 @@ Production audio uses scripts/generate-elevenlabs.mjs (npm run assets:audio), wi
 - [x] Mobile audio startup: native tap capture, late-catalogue music/voice recovery, interrupted-context resume, single shared context and real-touch output checks with normal autoplay restrictions (`MOBILE_AUDIO_VERIFICATION.md`)
 - [x] Final 61-room browser and visual/touch evidence: record the completed checks in `VISUAL_OVERHAUL_VERIFICATION.md`
 - [x] Release build, README
+- [x] Improvement pass (see `IMPROVEMENT_PASS_VERIFICATION.md`): empty parts drawers hidden; a reading-free "show me" hand (first visit per kind, idle, Little Tinker button, Engineer "?"); title-first art loading, 3.7 MB lighter atlases, late-art fade-in and a polite, Data-Saver-aware offline cache; gilded title logo, lift shadows under carried parts, Music Box caption fixes; Magnus visits the shop through the mystery and after the festival
 
 ## Integrated main release
 

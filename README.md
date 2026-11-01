@@ -30,6 +30,11 @@ for the visual guide and [`docs/BUILD_PLAN.md` §8](docs/BUILD_PLAN.md#8-status)
 - **Three Play Styles** — 🪛 Little Tinker (reading-free, generous snap and simple visual
   challenges; older mechanisms often start mostly built), 🔧 Fixer, 📐 Engineer (numbers, ratios, hints only on request). They change the rules,
   not just the numbers, and can be switched at any time.
+- **A hand that shows you** — a cartoon glove demonstrates the next move without a word: it taps
+  what needs tapping, or picks a part up and carries it to where it goes. It plays by itself the
+  first time each kind of puzzle is met (Little Tinker and Fixer), again when a Little Tinker has
+  been stuck for a few seconds, whenever a Little Tinker presses the pointing-hand button, and as the
+  last tier of an Engineer's "?" hint. A touch on the board cancels it; it never does the move.
 - **The shop hub** — door and Job Board, Display Shelf (Playground and Tune-Ups with Copper → Brass
   medals), Parts Drawers (Part-o-pedia with "How It Really Works" and "Spot It at Home!"), Kip's
   Nook (matchbox → tin-can cottage → clockwork house, furniture, a mini music box, the Job Book of
@@ -47,6 +52,10 @@ for the visual guide and [`docs/BUILD_PLAN.md` §8](docs/BUILD_PLAN.md#8-status)
   Copper & Moss world; existing saved looks and unlocks remain compatible.
 - **Secrets** — three Golden Gears per room, Lost Treasures returned to their owners, Magnus Marks,
   Blueprints, fiddle toys everywhere, songs, 66 stamps.
+- **A shop that lives** — Magnus the magpie turns up around the shop as the mystery unfolds: a dark
+  shape crosses the window after the first repairs, he drops in on the hanging birdcage once the
+  clues are in (and flies off if tapped, leaving a feather), and after the festival he is the
+  regular visitor the epilogue promises. All of it is wordless and uses no new recordings.
 - **Family play** — up to six local profiles (a colour and letter-stamp initials, no names or free
   text), Tess on screen for two-finger co-op, Outside Hands flashlight in dark rooms.
 - **Grown-ups** (behind a parental gate) — Play Style per profile, "What We Learned" weekly
@@ -82,6 +91,9 @@ Wi-Fi, open the *Network* address `npm run dev` prints.
 | `npm run check:pages` | Verify the published game code, all art and all audio match the source build |
 | `npm run check:audio` | Decode the production recordings and verify recorded/device-speech catalogue coverage |
 | `npm run check:offline` | Check fresh first-visit offline startup and all ten new puzzle kinds (Playwright required) |
+| `npm run check:show-me` | Check the "show me" hand in every room and Play Style, its first-visit/idle/"?" triggers and cancel-on-touch (dev server + Playwright) |
+| `npm run check:drawers` | Check that a room's parts drawer is shown exactly when something belongs in it, in every room and Play Style (dev server + Playwright) |
+| `npm run check:boot` | Check the production boot budget (bytes before the game is ready, first-minute total) and that the offline copy waits for an idle, unmetered connection (preview server + Playwright) |
 | `npm run check:accessories` | Check every Kip/Tess accessory, saved looks and fresh-install offline art |
 | `node scripts/check-music-box.mjs` | Check composer editing, playback, persistence and Nook playback with real browser input |
 | `npm run preview` | Serve the built `dist/` locally |
@@ -133,8 +145,11 @@ responses are kept in ignored `.asset-work/elevenlabs` so an interrupted convers
 can resume without another generation charge. Unknown outcomes are not automatically
 retried. Generated audio is normalized and compressed; `public/audio/manifest.json`
 contains only files that exist. Decoded voices and music have bounded memory caches.
-The production service worker downloads the audio catalogue in the background for
-future offline play. Missing/cold files always retain immediate safe fallbacks.
+The production service worker registers once the first screen is up and installs only the app
+shell; the complete art and audio catalogues are then offered to it a little later, two files at a
+time, and only on a connection that is not Data Saver, mobile data or very slow (everything the
+child actually uses is still cached as it goes). Missing/cold files always retain immediate safe
+fallbacks.
 
 The original audition player is in `auditions/elevenlabs/index.html`. New recordings
 still benefit from listening review; automated decoding verifies file integrity,

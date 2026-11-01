@@ -5,53 +5,51 @@
 // deploy, or newly generated voices, music and pictures, show up on the next
 // launch); everything else (hashed JS, icons, audio and art files) is
 // cache-first, so the game keeps working offline.
+//
+// Installing fetches only the small app shell. The game offers the complete
+// painted-art and recorded-audio catalogues later (see src/core/offline.ts),
+// after the first screen has settled and only on a connection that is not
+// Data Saver or mobile data, and they are fetched two at a time so they never
+// crowd out what the child is playing right now. Anything the child does use
+// is cached as it is fetched, so places already visited always work offline.
 // Bump VERSION if you ever need to force-clear old caches.
 const VERSION = 'pm-v8-accessory-workshop';
 
-// Cache the complete audio catalogue in the background, including lines the
-// player has not heard yet. Keep downloads bounded and retry on next launch.
-self.addEventListener('message', (event) => {
-  if (event.data?.type !== 'CACHE_AUDIO' || !Array.isArray(event.data.files)) return;
-  const files = [...new Set(event.data.files)].filter(file =>
-    typeof file === 'string' && /^(voice|music|sfx)\/[\w-]+\.mp3$/.test(file),
-  );
-  event.waitUntil((async () => {
-    const cache = await caches.open(VERSION);
-    let next = 0;
-    let cached = 0;
-    await Promise.all(Array.from({ length: 4 }, async () => {
-      while (next < files.length) {
-        const file = files[next++];
-        const url = new URL(`./audio/${file}`, self.registration.scope).href;
-        try {
-          if (!await cache.match(url)) {
-            const response = await fetch(url);
-            if (!response.ok) continue;
-            await cache.put(url, response);
-          }
-          cached++;
-        } catch { /* a temporary failure is retried at the next launch */ }
-      }
-    }));
-    event.ports[0]?.postMessage({ type: 'AUDIO_CACHE_COMPLETE', cached, total: files.length });
-  })());
-});
+const ART_FILE = /^[\w./-]+\.(?:webp|png)$/;
+const AUDIO_FILE = /^(voice|music|sfx)\/[\w-]+\.mp3$/;
 
-
-// The illustrated rooms are bundled locally. Cache the complete pack once,
-// including places a child has not visited yet, for the next offline session.
-async function cacheArt(cache) {
-  try {
-    const response = await fetch('./art/manifest.json');
-    if (!response.ok) return;
-    const manifest = await response.clone().json();
-    await cache.put('./art/manifest.json', response);
-    const files = [...new Set(Object.values(manifest.images || {}))];
-    await Promise.allSettled(files.map((file) => cache.add(`./art/${file}`)));
-  } catch {
-    // Installation still succeeds with the fully playable procedural artwork.
-  }
+/** Fetch `files` (relative to `base`) into the cache, `lanes` at a time. Failures retry at the next launch. */
+async function precache(files, base, accept, lanes = 2) {
+  const list = [...new Set(files)].filter((file) => typeof file === 'string' && !file.includes('..') && accept.test(file));
+  const cache = await caches.open(VERSION);
+  let next = 0;
+  let cached = 0;
+  await Promise.all(Array.from({ length: lanes }, async () => {
+    while (next < list.length) {
+      const file = list[next++];
+      const url = new URL(`${base}${file}`, self.registration.scope).href;
+      try {
+        if (!await cache.match(url)) {
+          const response = await fetch(url);
+          if (!response.ok) continue;
+          await cache.put(url, response);
+        }
+        cached++;
+      } catch { /* a temporary failure is retried at the next launch */ }
+    }
+  }));
+  return { cached, total: list.length };
 }
+
+self.addEventListener('message', (event) => {
+  const { type, files } = event.data || {};
+  if (!Array.isArray(files)) return;
+  if (type === 'CACHE_ART') {
+    event.waitUntil(precache(files, './art/', ART_FILE).then((result) => event.ports[0]?.postMessage({ type: 'ART_CACHE_COMPLETE', ...result })));
+  } else if (type === 'CACHE_AUDIO') {
+    event.waitUntil(precache(files, './audio/', AUDIO_FILE).then((result) => event.ports[0]?.postMessage({ type: 'AUDIO_CACHE_COMPLETE', ...result })));
+  }
+});
 
 // Initial scripts load before a new worker controls the page. Precache the
 // hashed build from the saved HTML so a first visit also works offline.
@@ -73,9 +71,10 @@ self.addEventListener('install', (event) => {
       .then(async (c) => {
         await c.addAll(['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']);
         await cacheBuild(c);
-        // Audio may be absent in a source-only build; preserve its fallback.
+        // Audio and art may be absent in a source-only build; the game has fallbacks for both. Only
+        // their small catalogues are fetched now; the files themselves come later (see above).
         await c.add('./audio/manifest.json').catch(() => {});
-        await cacheArt(c);
+        await c.add('./art/manifest.json').catch(() => {});
       })
       .then(() => self.skipWaiting()),
   );
