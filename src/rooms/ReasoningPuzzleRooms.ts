@@ -30,10 +30,12 @@ abstract class ReasoningRoom<K extends NewKind> extends RoomBase<K> {
   }
 
   protected control(x: number, y: number, icon: string, qa: string, fn: () => void, r = 34): Phaser.GameObjects.Container {
+    if (y >= 550) this.keepTray = true; // the drawer is these controls' backing
     return roundButton(this, x, y, icon, () => { if (!this.fixed || this.launch.mode === 'playground') fn(); }, { r, fontSize: 30, color: CM.paper }).setDepth(y >= 550 ? D.trayPart + 3 : D.widget + 1).setName(qa).setData('qa', qa);
   }
 
   protected word(x: number, y: number, text = '', size = 20): Phaser.GameObjects.Text {
+    if (y >= 550) this.keepTray = true;
     return this.add.text(x, y, text, { fontFamily: FONT, fontSize: `${size}px`, color: y >= 550 ? '#f4ebd5' : '#342f29', fontStyle: 'bold' }).setOrigin(.5).setDepth(D.trayPart + 4);
   }
 }

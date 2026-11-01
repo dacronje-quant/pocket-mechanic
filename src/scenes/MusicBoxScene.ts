@@ -114,24 +114,35 @@ export class MusicBoxScene extends MetaScene {
         this.time.delayedCall(180, () => flash.active && flash.clear());
       });
     }
-    roundButton(this, 135, 579, '→', () => this.edit(writeMusicNote(this.draft, null)), { r: 36, label: showWords() ? 'Rest' : undefined, say: 'Silent beat' }).setDepth(HUD).setName('composer:rest');
+    roundButton(this, 135, 579, '→', () => this.edit(writeMusicNote(this.draft, null)), { r: 36, say: 'Silent beat' }).setDepth(HUD).setName('composer:rest');
+    this.caption(135, 579 + 36 + 12, 'Rest');
+  }
+
+  /** A button's name, under the button (inside it, the words ran over the bezel). Null when words are off. */
+  private caption(x: number, y: number, label: string): Phaser.GameObjects.Text | undefined {
+    if (!showWords()) return undefined;
+    return this.add
+      .text(x, y, label, { fontFamily: FONT, fontSize: '15px', color: CM_CSS.cream, fontStyle: 'bold', stroke: CM_CSS.ink, strokeThickness: 3 })
+      .setOrigin(.5)
+      .setDepth(HUD);
   }
 
   private controls(): void {
+    const Y = 652; // high enough that the captions below fit on the screen
     const button = (name: string, x: number, icon: string, label: string, fn: () => void, r = 34) => {
-      const b = roundButton(this, x, 665, icon, fn, { r, label: showWords() ? label : undefined }).setDepth(HUD).setName(`composer:${name}`);
-      b.setData('caption', b.list.find(o => o instanceof Phaser.GameObjects.Text && o.text === label));
+      const b = roundButton(this, x, Y, icon, fn, { r }).setDepth(HUD).setName(`composer:${name}`);
+      b.setData('caption', this.caption(x, Y + r + 11, label));
       return b;
     };
     button('undo', 80, '↺', 'Undo', () => { const old = this.history.pop(); if (old) { this.stop(); this.draft = old; this.remember(); this.refresh(); } });
     button('clear', 180, '🧹', 'Clear', () => { if (this.draft.pins.length) this.edit({ ...this.draft, pins: [], cursor: 0 }); });
     button('slower', 300, '−', 'Slower', () => this.tempo(-10));
-    this.tempoLabel = this.add.text(388, 665, '', { fontFamily: FONT, fontSize: '23px', color: CM_CSS.cream, stroke: CM_CSS.ink, strokeThickness: 3, align: 'center' }).setOrigin(.5).setDepth(HUD);
+    this.tempoLabel = this.add.text(389, Y, '', { fontFamily: FONT, fontSize: '23px', color: CM_CSS.cream, stroke: CM_CSS.ink, strokeThickness: 3, align: 'center' }).setOrigin(.5).setDepth(HUD);
     button('faster', 478, '+', 'Faster', () => this.tempo(10));
     button('songs', 620, '♫', 'My tunes', () => this.gallery());
     button('save', 755, '✓', 'Save', () => this.saveSong());
     button('loop', 895, '⟳', 'Loop', () => { this.loop = !this.loop; this.stop(); this.loopMark.setText(this.loop ? '●' : '○'); });
-    this.loopMark = this.add.text(940, 666, '○', { fontFamily: FONT, fontSize: '25px', color: CM_CSS.cream, stroke: CM_CSS.ink, strokeThickness: 2 }).setOrigin(.5).setDepth(HUD);
+    this.loopMark = this.add.text(940, Y + 1, '○', { fontFamily: FONT, fontSize: '25px', color: CM_CSS.cream, stroke: CM_CSS.ink, strokeThickness: 2 }).setOrigin(.5).setDepth(HUD);
     this.playButton = button('play', 1080, '▶', 'Play', () => this.togglePlayback(), 42);
   }
 
@@ -190,7 +201,7 @@ export class MusicBoxScene extends MetaScene {
       this.pins.lineStyle(1.2, CM.ink, .85).strokeCircle(x, y, 9);
       this.pins.fillStyle(CM.cream, .75).fillCircle(x - 2.5, y - 3, 2.2);
     }
-    this.tempoLabel.setText(`${this.draft.bpm}\n${showWords() ? 'beats / min' : '♪ / min'}`).setFontSize(22);
+    this.tempoLabel.setText(`${this.draft.bpm}\n${showWords() ? 'beats / min' : '♪ / min'}`).setFontSize(18);
     this.drawCursor(this.draft.cursor);
   }
 

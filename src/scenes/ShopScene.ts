@@ -8,7 +8,8 @@
 import Phaser from 'phaser';
 import * as sfx from '../audio/sfx';
 import { Kip } from '../art/Kip';
-import { coverImage, withArt } from '../art/generated';
+import { MagnusVisitor } from '../art/MagnusVisit';
+import { appear, coverImage, withArt } from '../art/generated';
 import { CM, drawPatina } from '../art/copperMoss';
 import { mulberry32 } from '../mechanism/rng';
 import { drawSmallObject, MachineArt } from '../art/objects';
@@ -32,7 +33,7 @@ import {
 import { REPAIRS } from '../content/repairs';
 import type { RepairDef } from '../content/types';
 import { atticStep, resumeStory, startRepair, type Step } from '../core/journey';
-import { areaOpen, nextRepairs, nookLevel, repairDone, repairStarted, roomFixed, setFlag, tessUnlocked, visited, type Area } from '../core/progress';
+import { areaOpen, magnusPhase, nextRepairs, nookLevel, repairDone, repairStarted, roomFixed, setFlag, tessUnlocked, visited, type Area } from '../core/progress';
 import { persist, profile } from '../core/save';
 import { closingDue, markClosed, reopen, shopClosed, windDownActive } from '../core/session';
 import { FONT, parentalGate, roundButton, showWords } from '../ui/widgets';
@@ -72,12 +73,15 @@ export class ShopScene extends MetaScene {
 
     const wall = this.add.graphics().setDepth(0);
     drawShopWall(wall, night);
-    withArt(this, 'shop-hub', (key) => {
+    withArt(this, 'shop-hub', (key, late) => {
       this.paintedShop = true;
       const picture = coverImage(this, key, 0, 0, 1280, 720).setDepth(0.01).setName('painted:shop-hub');
       if (night) picture.setTint(0x88928c);
-      wall.setVisible(false);
-      this.scenery.forEach((g) => g.active && g.setVisible(false));
+      // fades in over the code-drawn shop if it arrives late; the stand-in steps aside afterwards
+      appear(this, picture, late, 320, () => {
+        if (wall.active) wall.setVisible(false);
+        this.scenery.forEach((g) => g.active && g.setVisible(false));
+      });
     });
     this.music('shop', Math.min(1, p.repairs.length / 8 + 0.25));
     if (shopClosed()) return this.closed();
@@ -125,6 +129,7 @@ export class ShopScene extends MetaScene {
       this.kip.celebrate();
     });
     this.pets();
+    this.magnus();
 
     // top bar: profile (Quick Swap), counters, grown-ups
     const me = this.add.container(60, 52).setDepth(HUD);
@@ -330,7 +335,8 @@ export class ShopScene extends MetaScene {
       }
     }, () => goScene(this, 'bench'), 'bench').setName('shop:musicbox');
     c.addAt(new MachineArt(this, -71, 49, 'musicbox', .4).setAlpha(areaOpen(profile(), 'bench') ? 1 : .55), 1);
-    if (showWords()) c.add(this.add.text(75, 51, 'Music Box', { fontFamily: FONT, fontSize: '18px', color: '#f4ebd5' }).setOrigin(.5));
+    // (centred under the plaque, clear of where Kip stands)
+    if (showWords()) c.add(this.add.text(8, 58, 'Music Box', { fontFamily: FONT, fontSize: '18px', color: '#f4ebd5', fontStyle: 'bold', stroke: '#342f29', strokeThickness: 3 }).setOrigin(.5));
   }
 
   private window(): void {
@@ -413,6 +419,21 @@ export class ShopScene extends MetaScene {
     const tess = new Kip(this, -10, 10, p.tessLook, 'tess').setScale(0.9);
     c.add(tess);
     this.time.addEvent({ delay: 5200, loop: true, callback: () => tess.active && tess.blink() });
+  }
+
+  /**
+   * Magnus drops by as the mystery unfolds (a shadow across the window, then cheeky visits to the
+   * hanging cage) and is a regular once the festival is over, as the epilogue promises. His friendly
+   * remarks are lines that already exist in his recorded voice.
+   */
+  private magnus(): void {
+    const phase = magnusPhase(profile());
+    if (phase === 'none' || windDownActive()) return;
+    const remarks = ['bench.magnus.2', 'bench.magnus.3'];
+    let said = 0;
+    const visitor = new MagnusVisitor(this, phase, { perch: { x: 1196, y: 116 }, away: { x: 1350, y: -50 }, depth: 16 }, () => this.line(remarks[said++ % remarks.length]));
+    visitor.start();
+    this.events.once('shutdown', () => visitor.destroy());
   }
 
   /** Pudding naps on the window seat; Whisker scurries along the skirting board. */

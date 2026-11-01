@@ -169,6 +169,8 @@ export class BusyRoom extends RoomBase<'busy'> {
 
   protected build(): void {
     this.gadgets = [];
+    // the drawer holds the progress lamps here, not parts
+    this.keepTray = true;
     this.marks = this.add.graphics().setDepth(D.mech + 2);
     this.lamps = this.add.graphics().setDepth(D.trayPart);
     this.chase = 0;

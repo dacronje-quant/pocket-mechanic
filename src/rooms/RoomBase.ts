@@ -45,6 +45,7 @@ import { pm } from '../debug';
 import { effective, initialState, isSolved, solutionState, type Effective, type StateOf } from '../rules';
 import { FIDDLE_SPOTS, makeFiddle, THEME_FIDDLES } from './fiddles';
 import { blocker, card, FONT, roundButton, SERIF, setButtonIcon, showWords, SpeechBubble, toast } from '../ui/widgets';
+import { HandDemo } from '../ui/handDemo';
 import { go, resetLeaving } from '../scenes/router';
 import { toggleFullscreen } from '../platform';
 
@@ -118,8 +119,23 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
   protected blueprint!: Phaser.GameObjects.Graphics;
   protected ghostG!: Phaser.GameObjects.Graphics;
   protected trayW = 760;
+  /**
+   * The parts drawer is only drawn when something rests in it. A room that uses the drawer area for
+   * something other than draggable parts (the Button Board's progress lamps) sets this in `build()`.
+   */
+  protected keepTray = false;
   /** Kinds with a "Go"/"Run" button check after the run instead of after every action. */
   protected liveCheck = true;
+  private trayG?: Phaser.GameObjects.Graphics;
+  private trayHidden = false;
+  private trayAsked = false;
+  private trayCheck = 0;
+  private draggables: DragSpec[] = [];
+  /** A soft shadow under each part being carried, so it visibly lifts off the board. */
+  private lifts = new Map<number, Phaser.GameObjects.Image>();
+  /** The "show me" hand, and whether it has already played during this stretch of being stuck. */
+  private demo?: HandDemo;
+  private demoDone = false;
   private peekOverlay!: Phaser.GameObjects.Rectangle;
   private peekBtn?: Phaser.GameObjects.Container;
   private goldText!: Phaser.GameObjects.Text;
@@ -210,6 +226,15 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     this.tess = undefined;
     this.menuOpen = false;
     this.time.paused = false;
+    this.keepTray = false;
+    this.trayG = undefined;
+    this.trayHidden = false;
+    this.trayAsked = false;
+    this.trayCheck = 0;
+    this.draggables = [];
+    this.demo = undefined;
+    this.demoDone = false;
+    this.lifts = new Map();
   }
 
   create(): void {
@@ -271,6 +296,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
       this.applySolution();
       this.fixed = true;
     }
+    this.settleTray();
 
     const rep = repairOfRoom(this.def.id);
     const progress = rep ? rep.rooms.filter((id) => profile().rooms[id]?.fixed).length / rep.rooms.length : 0.5;
@@ -295,8 +321,12 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     };
     this.events.once('shutdown', () => {
       if (pm.room?.roomId === this.def.id) pm.room = null;
+      this.demo?.destroy();
+      this.demo = undefined;
     });
     this.time.addEvent({ delay: 5000, loop: true, callback: tickPlayTime });
+    this.demo = new HandDemo(this, D.bubble + 5, () => settings().calm);
+    this.maybeFirstDemo();
   }
 
   /** Apply the authored solution through the room's own pipeline (used by the automated playthrough). */
@@ -331,12 +361,37 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     g.lineStyle(1, CM.ink, 0.55);
     g.strokeRoundedRect(x - 30, y + h / 2 - 15, 60, 10, 5);
     g.setData('tray', true);
+    this.trayG = g;
+  }
+
+  /** Does a draggable part currently rest in (or hover over) the drawer? */
+  private trayHasParts(): boolean {
+    const halfW = this.trayW / 2 + 40;
+    const halfH = TRAY.h / 2 + 50;
+    return this.draggables.some((d) => d.obj.active && Math.abs(d.obj.x - TRAY.x) <= halfW && Math.abs(d.obj.y - TRAY.y) <= halfH);
+  }
+
+  /** Hide a drawer that holds nothing, so it does not promise parts that do not exist. */
+  private settleTray(): void {
+    const g = this.trayG;
+    if (!g || this.keepTray || this.trayAsked || this.trayHasParts()) return;
+    g.setVisible(false);
+    this.trayHidden = true;
+  }
+
+  /** A part that goes home needs its drawer: bring it back (and keep it) the first time that happens. */
+  private revealTray(): void {
+    if (!this.trayHidden || !this.trayG?.active) return;
+    this.trayHidden = false;
+    this.trayG.setVisible(true).setAlpha(0);
+    this.tweens.add({ targets: this.trayG, alpha: 1, duration: 250 });
   }
 
   /** Evenly spaced resting spots in the drawer. */
   protected traySpots(n: number): Array<{ x: number; y: number }> {
     const w = this.trayW - 120;
     if (n <= 0) return [];
+    this.trayAsked = true;
     if (n === 1) return [{ x: TRAY.x, y: TRAY.y - 6 }];
     return Array.from({ length: n }, (_, i) => ({ x: TRAY.x - w / 2 + (i * w) / (n - 1), y: TRAY.y - 6 }));
   }
@@ -402,6 +457,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
   }
 
   protected floatHome(obj: Phaser.GameObjects.Container | Phaser.GameObjects.Image, home: { x: number; y: number }, restScale = 0.75): void {
+    if (this.trayHidden && Math.abs(home.x - TRAY.x) <= this.trayW / 2 + 40 && Math.abs(home.y - TRAY.y) <= TRAY.h / 2 + 50) this.revealTray();
     this.tweens.killTweensOf(obj);
     obj.setDepth(D.trayPart);
     this.tweens.add({ targets: obj, x: home.x, y: home.y, scale: restScale, angle: 0, duration: 420, ease: 'Back.easeOut' });
@@ -421,6 +477,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
       else o.setInteractive({ draggable: true, useHandCursor: true, pixelPerfect: false });
     } else this.input.setDraggable(o, true);
     o.setData('drag', spec);
+    if (!this.draggables.includes(spec)) this.draggables.push(spec);
     // High contrast (GDD §25.2): a bright outline on everything you can pick up
     if (settings().contrast && this.renderer.type === Phaser.WEBGL) o.postFX?.addGlow(0xfff36b, 3, 0, false, 0.1, 10);
   }
@@ -435,6 +492,8 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     // visit grows the global pointer array throughout the entire campaign.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       sfx.unlockAudio();
+      // the player has taken over: the demonstration is finished
+      this.demo?.cancel();
       const anyDown = this.input.manager.pointers.some((q) => q.isDown && q.id !== p.id);
       if (!anyDown) this.primaryPointer = p.id;
       this.torch = { x: p.worldX, y: p.worldY };
@@ -455,6 +514,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
       this.dragging.set(p.id, { spec, who });
       this.idle = 0;
       obj.setData('snapped', false);
+      this.liftShadow(p.id, spec.obj);
       sfx.pickUp();
       this.tweens.killTweensOf(spec.obj);
       spec.obj.setDepth(D.drag);
@@ -465,6 +525,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
       const d = this.dragging.get(p.id);
       if (!d || obj.getData('snapped')) return;
       d.spec.obj.setPosition(x, y);
+      this.lifts.get(p.id)?.setPosition(x + 12, y + this.liftDrop(d.spec.obj));
       const ch = d.who === 'tess' && this.tess ? this.tess : this.kip;
       ch.walkTo(x + (x > ch.x ? -90 : 90));
       ch.lookToward(x);
@@ -472,6 +533,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
       if (t && this.style.snapOnHover && (!d.spec.accepts || d.spec.accepts(t))) {
         obj.setData('snapped', true);
         this.dragging.delete(p.id);
+        this.dropLift(p.id);
         this.registerTouch();
         d.spec.drop(t);
       }
@@ -479,6 +541,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     this.input.on('dragend', (p: Phaser.Input.Pointer, obj: Phaser.GameObjects.GameObject) => {
       const d = this.dragging.get(p.id);
       this.dragging.delete(p.id);
+      this.dropLift(p.id);
       if (!d) return;
       if (obj.getData('snapped')) {
         obj.setData('snapped', false);
@@ -494,11 +557,44 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     this.idle = 0;
   }
 
+  /** How far below a carried part its shadow falls: further for bigger parts. */
+  private liftDrop(obj: Phaser.GameObjects.Container | Phaser.GameObjects.Image): number {
+    return Math.min(84, 18 + (obj.displayHeight || obj.height || 60) * 0.42);
+  }
+
+  /** A soft, flattened shadow under a part the child has picked up. */
+  private liftShadow(pointerId: number, obj: Phaser.GameObjects.Container | Phaser.GameObjects.Image): void {
+    this.dropLift(pointerId, true);
+    const w = Math.max(60, Math.min(220, obj.displayWidth || obj.width || 80));
+    const shadow = this.add
+      .image(obj.x + 12, obj.y + this.liftDrop(obj), 'glow')
+      .setTint(0x000000)
+      .setDepth(D.drag - 4)
+      .setScale((w / 64) * 1.3, (w / 64) * 0.6)
+      .setAlpha(0);
+    this.tweens.add({ targets: shadow, alpha: 0.4, duration: 110 });
+    this.lifts.set(pointerId, shadow);
+  }
+
+  /** The part was put down (or snapped): let its shadow melt away. */
+  private dropLift(pointerId: number, now = false): void {
+    const shadow = this.lifts.get(pointerId);
+    if (!shadow) return;
+    this.lifts.delete(pointerId);
+    if (now || !shadow.active) {
+      shadow.destroy();
+      return;
+    }
+    this.tweens.add({ targets: shadow, alpha: 0, scaleX: shadow.scaleX * 0.7, scaleY: shadow.scaleY * 0.7, duration: 150, onComplete: () => shadow.destroy() });
+  }
+
   /** Every player action: count it, remember how to undo it, and check the machine. */
   protected act(undo?: () => void): void {
     this.moves++;
     this.idle = 0;
     this.hintStage = 0;
+    this.demoDone = false;
+    this.demo?.cancel();
     if (undo) this.undoStack.push(undo);
     this.hintG.clear();
     this.pathPulse = 0;
@@ -530,6 +626,8 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     this.refresh();
     this.idle = 0;
     this.hintStage = 0;
+    this.demoDone = false;
+    this.demo?.cancel();
     this.pathPulse = 0;
     this.hintG.clear();
     if (!this.fixed && this.activeRoomHint) this.sayRoomLine('intro', true);
@@ -559,6 +657,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     this.tess?.celebrate();
     this.bubble.hide();
     this.hintG.clear();
+    this.demo?.cancel();
     if (this.launch.mode === 'playground') return;
     if (this.launch.mode === 'free') {
       // Nest Studio and other free builds: just celebrate, nothing to record
@@ -878,6 +977,15 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     roundButton(this, x, 52, '💬', () => {
       if (!this.bubble.replay()) this.sayRoomLine('intro');
     }, { fontSize: 28, say: '' }).setDepth(D.hud);
+    // Little Tinkers cannot read the goal, so they get a button that shows the move instead
+    // (everyone else reaches the same hand through the hint ladder).
+    if (this.style.id === 'tinker') {
+      x -= 90;
+      // (asking to be shown never costs anything: GDD §10.2, hints do not reduce rewards)
+      roundButton(this, x, 52, '👆', () => {
+        if (!this.playDemo(2, true)) sfx.nuhUh(); // asked for: start it again from the beginning
+      }, { fontSize: 30, say: '' }).setDepth(D.hud);
+    }
     if (tessUnlocked(profile()) && settings().coop !== 'hands') {
       roundButton(this, 56, 670, '👥', () => this.toggleTess(), { fontSize: 28 }).setDepth(D.hud);
     }
@@ -941,6 +1049,7 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     if (this.menuOpen) return;
     this.menuOpen = true;
     this.time.paused = true;
+    this.demo?.cancel();
     const items: Phaser.GameObjects.GameObject[] = [];
     const close = () => {
       items.forEach((o) => o.destroy());
@@ -1006,8 +1115,51 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     this.hintsUsed++;
     profile().stats.hints++;
     this.sayRoomLine(tier);
-    if (tier >= 2) this.showPath(true);
+    // the last tier is "show me" (GDD §10.2): the hand does the demonstrating, the child still does the move
+    if (tier >= 2 && !this.playDemo(1)) this.showPath(true);
     this.hintTier++;
+  }
+
+  /**
+   * The "show me" hand: demonstrates the next move (a tap, or carrying a part to where it goes) from
+   * the same data the hints use. It never does the move itself. Returns false when there is nothing
+   * sensible to show right now.
+   */
+  protected playDemo(loops = 2, restart = false): boolean {
+    if (!this.demo || this.fixed || this.menuOpen || this.bannerShown || this.dragging.size) return false;
+    // already showing it: an automatic trigger must not interrupt the glove mid-motion
+    if (this.demo.playing && !restart) return true;
+    let target: HintTarget | null = null;
+    try {
+      target = this.hintTarget();
+    } catch {
+      target = null; // a hint that cannot be worked out must never break the room
+    }
+    const to = target?.to ?? target?.from;
+    if (!target || !to) return false;
+    this.hintG.clear();
+    this.pathPulse = 0;
+    this.kip.lookToward(to.x);
+    this.demo.play({ from: target.to ? target.from : undefined, to }, { loops });
+    return true;
+  }
+
+  /**
+   * The first time a child meets each kind of room, the hand shows what to do once, unless they have
+   * already started. Engineers learn by experiment, and replays/Tune-Ups are not new.
+   */
+  private maybeFirstDemo(): void {
+    if (this.style.id === 'engineer' || this.launch.mode === 'playground' || this.launch.mode === 'free' || this.launch.mode === 'tuneup') return;
+    const flag = `demo:${this.def.kind}`;
+    const p = profile();
+    if (p.flags.includes(flag)) return;
+    this.time.delayedCall(4200, () => {
+      if (this.fixed || this.moves > 0 || this.dragging.size || this.menuOpen || this.bannerShown) return;
+      if (this.playDemo(2) && !p.flags.includes(flag)) {
+        p.flags.push(flag);
+        persistSoon();
+      }
+    });
   }
 
   private updateHints(dt: number): void {
@@ -1017,6 +1169,11 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     if (!at) return;
     const pace = settings().hintPace;
     const t = this.idle / pace;
+    // Stuck for a while: show the move once. (Any action, undo or touch re-arms it.)
+    if (!this.demoDone && t > at.demo) {
+      this.demoDone = true;
+      this.playDemo(1);
+    }
     if (this.hintStage === 0 && t > at.point) {
       this.hintStage = 1;
       const h = this.hintTarget();
@@ -1034,10 +1191,11 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
       this.hintTier++;
     } else if (this.hintStage === 3 && t > at.path) {
       this.hintStage = 4;
-      this.showPath(true);
+      if (!this.playDemo(1)) this.showPath(true);
     } else if (this.hintStage === 4 && t > at.path + 30) {
       this.idle = at.pulse;
       this.hintStage = 1;
+      this.demoDone = false;
     }
   }
 
@@ -1149,6 +1307,13 @@ export abstract class RoomBase<K extends RoomKind = RoomKind> extends Phaser.Sce
     if (this.menuOpen) return;
     const dt = Math.min(deltaMs, 50) / 1000;
     this.elapsed += this.fixed ? 0 : dt;
+    if (this.trayHidden) {
+      this.trayCheck += dt;
+      if (this.trayCheck > 0.4) {
+        this.trayCheck = 0;
+        if (this.trayHasParts()) this.revealTray();
+      }
+    }
     this.updateHints(dt);
     this.tick(dt);
     this.drawDropTargets();

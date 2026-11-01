@@ -97,6 +97,22 @@ export function areaOpen(p: Profile, a: Area): boolean {
 
 export const tessUnlocked = (p: Profile): boolean => repairDone(p, 5);
 
+/**
+ * How Magnus the magpie turns up around the shop as the story goes on (all of it wordless, so it
+ * works for children who cannot read and needs no new recordings):
+ *  - `shadow`: after the first repairs, a dark bird crosses the window; someone is about.
+ *  - `peek`: once the Act I clues are in, he drops in on the hanging cage, cheeky, and flees if tapped.
+ *  - `regular`: after the festival he is "a regular shop visitor" (the epilogue's promise) and stays.
+ */
+export type MagnusPhase = 'none' | 'shadow' | 'peek' | 'regular';
+
+export function magnusPhase(p: Profile): MagnusPhase {
+  if (p.flags.includes('festival')) return 'regular';
+  if (p.repairs.length >= 3) return 'peek';
+  if (p.repairs.length >= 1) return 'shadow';
+  return 'none';
+}
+
 // ───────────────────────────── fixing a room ─────────────────────────────
 
 export interface FixReport {

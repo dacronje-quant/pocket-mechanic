@@ -16,7 +16,7 @@ import type { PlayStyleId } from '../content/types';
 import { prologueOr } from '../core/journey';
 import { addProfile, MAX_PROFILES, persist, save, switchProfile } from '../core/save';
 import { PLAY_STYLES } from '../core/styles';
-import { blocker, card, FONT, keypad, parentalGate, roundButton, SERIF, tile, title } from '../ui/widgets';
+import { blocker, card, FONT, keypad, logo, parentalGate, roundButton, SERIF, tile } from '../ui/widgets';
 import { speak } from '../audio/voice';
 import { HUD, MetaScene } from './MetaScene';
 import { go, goScene } from './router';
@@ -46,7 +46,7 @@ export class TitleScene extends MetaScene {
       const gimg = this.add.image(x, y, ensureGearTexture(this, teeth, 'brass')).setDepth(3).setAlpha(0.3).setScale(0.6);
       this.tweens.add({ targets: gimg, angle: speed > 0 ? 360 : -360, duration: Math.abs(1 / speed) * 2400, repeat: -1 });
     });
-    const name = title(this, 500, 192, 'Pocket\nMechanic', 88).setDepth(5).setColor(CM_CSS.ink).setStroke(CM_CSS.paper, 2);
+    const name = logo(this, 500, 192, 'Pocket\nMechanic', 92).setDepth(5);
     const subtitle = this.add
       .text(500, 318, 'The Clockwork Repair Shop', { fontFamily: SERIF, fontSize: '26px', color: CM_CSS.ink, fontStyle: 'bold', stroke: CM_CSS.paper, strokeThickness: 2 })
       .setOrigin(0.5)

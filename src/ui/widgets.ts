@@ -104,6 +104,13 @@ function etchedIcon(g: Phaser.GameObjects.Graphics, icon: string, y: number, siz
       g.fillStyle(CM.ink, 1);
       g.fillCircle(x * k, y, 1.3 * k);
     });
+  } else if (icon === '👆') {
+    // a pointing hand: one finger up, a fist below
+    const outline = [[-3, -12], [-2, -14], [2, -14], [3, -12], [3, -3], [8, -3], [11, -1], [11, 9], [8, 14], [-7, 14], [-11, 9], [-11, 2], [-8, 1], [-5, 3], [-3, 3]]
+      .map(([x, yy]) => new Phaser.Math.Vector2(x * k, y + yy * k));
+    g.strokePoints(outline, true);
+    line(3, 1, 8, 1);
+    line(3, 5, 9, 5);
   } else if (icon === '👥') {
     [-7, 7].forEach((x) => {
       g.strokeCircle(x * k, y - 8 * k, 5 * k);
@@ -352,6 +359,31 @@ export function title(scene: Phaser.Scene, x: number, y: number, text: string, s
     .text(x, y, text, { fontFamily: SERIF, fontSize: `${size}px`, color, fontStyle: 'bold', stroke: CM_CSS.cream, strokeThickness: Math.max(1, Math.round(size / 26)) })
     .setOrigin(0.5)
     .setShadow(1, 2, CM_CSS.ink, 1, false, true);
+}
+
+/**
+ * A game logo rather than a heading: a soft shadow, a solid ink outline and a face that shades from
+ * bright brass to deep copper, like gilded lettering on a shop sign. The three layers are plain text,
+ * so it stays crisp at every screen size and works offline with no image.
+ */
+export function logo(scene: Phaser.Scene, x: number, y: number, text: string, size = 88): Phaser.GameObjects.Container {
+  const base = { fontFamily: SERIF, fontSize: `${size}px`, fontStyle: 'bold', align: 'center', lineSpacing: Math.round(size * 0.02) };
+  const outline = Math.max(6, Math.round(size / 8));
+  const shadow = scene.add.text(0, Math.round(size / 14), text, { ...base, color: CM_CSS.ink, stroke: CM_CSS.ink, strokeThickness: outline + 4 }).setOrigin(0.5).setAlpha(0.3);
+  const rim = scene.add.text(0, 0, text, { ...base, color: CM_CSS.ink, stroke: CM_CSS.ink, strokeThickness: outline }).setOrigin(0.5);
+  const face = scene.add.text(0, 0, text, { ...base, color: '#c8923a' }).setOrigin(0.5);
+  try {
+    // shade the lettering from the top of the block to the bottom
+    const g = face.context.createLinearGradient(0, 0, 0, face.height);
+    g.addColorStop(0, '#fbe6a2');
+    g.addColorStop(0.38, '#e2ad4d');
+    g.addColorStop(0.62, '#c8923a');
+    g.addColorStop(1, '#8f5b2e');
+    face.setFill(g);
+  } catch {
+    face.setColor('#d9a441'); // a flat brass face if gradients are unavailable
+  }
+  return scene.add.container(x, y, [shadow, rim, face]);
 }
 
 export function body(scene: Phaser.Scene, x: number, y: number, text: string, size = 20, color = CM_CSS.ink, width = 600): Phaser.GameObjects.Text {

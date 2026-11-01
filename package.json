@@ -25,6 +25,9 @@
     "check:mobile-audio": "node scripts/check-mobile-audio.mjs",
     "check:accessories": "node scripts/check-accessories.mjs",
     "check:offline": "node scripts/check-offline.mjs",
+    "check:show-me": "node scripts/check-show-me.mjs",
+    "check:drawers": "node scripts/check-drawers.mjs",
+    "check:boot": "node scripts/check-boot.mjs",
     "audition:player": "node scripts/build-audition-player.mjs"
   },
   "license": "UNLICENSED",
