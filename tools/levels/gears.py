@@ -2,6 +2,7 @@
 way to fill them, so that no level can be won by accident or is impossible."""
 import itertools
 import math
+import random
 
 T = 0.06
 
@@ -114,6 +115,70 @@ def one(n):
     return [n, 0]
 
 
+def wide(l):
+    """Too big for the board, too crowded, or two gears that nearly catch."""
+    fill = {i: p[2] for i, p in enumerate(l["pegs"]) if p[2]}
+    fill.update({int(k): l["tray"][v][0] for k, v in l["sol"].items()})
+    if any(.01 < math.dist(l["pegs"][a][:2], l["pegs"][b][:2]) - r(fill[a] + fill[b]) < .16 for a in fill for b in fill if a < b): return True
+    faces = [l["pegs"][o["peg"]] for o in l["out"]]
+    if any(math.dist(a[:2], b[:2]) < 1.7 for a in faces for b in faces if a is not b): return True
+    if any(math.dist(a[:2], b[:2]) < 1.0 for a in faces for b in l["pegs"] if a is not b): return True
+    x = [p[0] for p in l["pegs"]]; y = [p[1] for p in l["pegs"]]
+    return max(x) - min(x) > 8.6 or max(y) - min(y) > 3.4 or min(math.dist(a[:2], b[:2]) for a in l["pegs"] for b in l["pegs"] if a is not b) < .95
+
+
+def some(make_one):
+    """Tries until a random train of gears works and fits the board."""
+    while True:
+        try:
+            l = make_one()
+        except (AssertionError, ValueError):
+            continue
+        if not wide(l): return l
+
+
+def cathedral(r):
+    """All four faces the same way round: one gear between is right, two would turn it back."""
+    faces = [dict(peg=q, what="face", dir=1) for q in (2, 4, 6, 8)]
+    def go():
+        a = (0, 0); pegs = [(*a, 20)]; t = r.choice([[16, 12, 12, 16], [16, 12, 16, 8], [12, 16, 8, 16]])
+        for k, (lo, hi) in enumerate(((140, 160), (200, 225), (25, 45), (-50, -25))):
+            p = out(a, 20, t[k], r.uniform(lo, hi)); f = out(p, t[k], 12, r.uniform(150, 210) if k < 2 else r.uniform(-30, 30))
+            pegs += [(*p, 0), (*f, 12)]
+        # the wrong road: two small gears to one of the faces at the right
+        f = pegs[r.choice([6, 8])]; p = out(a, 20, 8, r.uniform(-20, 20)); q = meet(p, r_(8 + 12), f, r_(12 + 12), r.choice([-1, 1]))
+        pegs += [(*p, 0), (*q, 0)]
+        tray = sorted(t) + [8, 12]
+        sol = {}
+        for k in range(4): sol[1 + 2 * k] = next(i for i, g in enumerate(tray) if g == t[k] and i not in sol.values())
+        order = list(range(6)); r.shuffle(order)
+        return level(pegs, [one(tray[i]) for i in order], {k: order.index(v) for k, v in sol.items()}, faces)
+    return some(go)
+
+
+def chain(r, teeth, holes, extra, whats):
+    """Gears in a winding row, some of them missing."""
+    def go():
+        t = [r.choice(x) for x in teeth]; at = [(0, 0)]; pegs = [(0, 0, t[0])]
+        for i in range(1, len(t)):
+            at.append(out(at[-1], t[i - 1], t[i], r.uniform(-50, 50))); pegs.append((*at[-1], 0 if i in holes else t[i]))
+        tray = [t[i] for i in holes] + r.sample([g for g in (8, 12, 16, 20) if g not in [t[i] for i in holes]], extra)
+        order = list(range(len(tray))); r.shuffle(order)
+        return level(pegs, [one(tray[i]) for i in order], {h: order.index(k) for k, h in enumerate(holes)}, [dict(peg=len(t) - 1, what=whats)])
+    return some(go)
+
+
+r_ = r
+
+
+def more():
+    r = random.Random(6); A = (8, 12, 16); B = (12, 16, 20)
+    return {"1-1": [[chain(r, [B, A, B], [1], 1, "star") for _ in "ab"], [chain(r, [A[1:], B, A, B, B], [1, 3], 1, "star") for _ in "ab"],
+                    [chain(r, [A[1:], B, A, A, B, B], [1, 2, 4], 1, "star") for _ in "ab"]],
+            "1-5": [[chain(r, [A[1:], A, A, B], [1, 2], 1, "hands") for _ in "ab"], [chain(r, [A[1:], B, A, B, A, B], [1, 2, 4], 1, "hands") for _ in "ab"], []],
+            "8-3": [[], [], [cathedral(r) for _ in "ab"]]}
+
+
 def make():
     L = {}
     # ---- the Gear Gallery: a gap, two gaps, then two roads of which one turns the wrong way
@@ -161,12 +226,7 @@ def make():
     faces = lambda *k: [dict(peg=q, what="face") for q in k]
     mid = level([(*a, 20), (*p1, 0), (*f1, 12), (*p2, 0), (*f2, 12), (*p3, 0), (*f3, 12), (*p4, 0), (*f4, 12)],
                 [one(8), one(12), one(16), one(20)], {1: 2, 3: 1, 5: 0, 7: 3}, faces(2, 4, 6, 8))
-    # the big one: two faces must run the other way, so they need a pair of gears each
-    q1 = out(a, 20, 8, 48); q2 = out(q1, 8, 12, -8); f3 = out(q2, 12, 12, 8)
-    m1 = out(a, 20, 12, -30); m2 = out(m1, 12, 16, -2); f4 = out(m2, 16, 12, -8)
-    big = level([(*a, 20), (*p1, 0), (*f1, 12), (*p2, 0), (*f2, 12), (*q1, 0), (*q2, 0), (*f3, 12), (*m1, 0), (*m2, 0), (*f4, 12)],
-                [one(8), one(12), one(12), one(12), one(16), one(16)], {1: 4, 3: 1, 5: 0, 6: 2, 8: 3, 9: 5},
-                [dict(peg=2, what="face", dir=1), dict(peg=4, what="face", dir=1), dict(peg=7, what="face", dir=-1), dict(peg=10, what="face", dir=-1)])
+    big = cathedral(random.Random(3))
     L["8-3"] = [small, mid, big]
     return L
 

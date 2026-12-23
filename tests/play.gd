@@ -1,5 +1,5 @@
 extends Node
-## Pictures of puzzles: run.gd -- play folder "room size [solved | N moves] [frames]" ...
+## Pictures of puzzles: run.gd -- play folder "room size[.turn] [solved | N moves] [frames]" ...
 var args: PackedStringArray
 
 func _ready() -> void:
@@ -22,7 +22,8 @@ func _ready() -> void:
 		var p: Puzzle = (load("res://puzzles/%s.gd" % d.kind) as GDScript).new()
 		s.add_child(p)
 		p.kip = k
-		p.start(d.levels[int(a[1])], int(a[1]), s, a.size() > 2 and a[2] == "solved")
+		var at := a[1].split(".")
+		p.start(Rooms.level(a[0], int(at[0]), int(at[1]) if at.size() > 1 else 0).duplicate(true), int(at[0]), s, a.size() > 2 and a[2] == "solved")
 		if a.size() > 2 and a[2].is_valid_int():
 			for i in int(a[2]):
 				(p.hint().run as Callable).call()

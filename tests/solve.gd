@@ -9,12 +9,14 @@ func _ready() -> void:
 	var n := 0
 	for r: Dictionary in Rooms.ALL:
 		for q: Dictionary in r.rooms:
-			if not args.is_empty() and not q.id in args: continue
+			if not args.is_empty() and not (q.id in args or str(r.id).substr(1) in args): continue
 			var lv := Rooms.levels(q.id)
 			if lv.size() != 3: _no(q.id, 0, "has %d sizes" % lv.size())
 			for i in lv.size():
-				await _try(q, lv[i], i)
-				n += 1
+				if lv[i].is_empty(): _no(q.id, i, "nothing there")
+				for l: Dictionary in lv[i]:
+					await _try(q, l, i)
+					n += 1
 	print("puzzles: %d, bad: %d" % [n, bad])
 	get_tree().quit(1 if bad else 0)
 

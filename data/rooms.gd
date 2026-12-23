@@ -7,7 +7,7 @@ const ALL := [
 	{"id": "r1", "what": "clock", "owner": "albert", "rooms": [
 		{"id": "1-1", "kind": "gears", "name": "The Gear Gallery"},
 		{"id": "1-2", "kind": "balance", "name": "The Weight Well"},
-		{"id": "1-3", "kind": "shadow", "name": "Finch's Tool Wall"},
+		{"id": "1-3", "kind": "tools", "name": "Finch's Tool Wall"},
 		{"id": "1-4", "kind": "pendulum", "name": "The Pendulum Hall"},
 		{"id": "1-5", "kind": "gears", "name": "The Hands Room"},
 	]},
@@ -30,14 +30,14 @@ const ALL := [
 		{"id": "4-2", "kind": "sudoku", "name": "The Fuse Box"},
 		{"id": "4-3", "kind": "echo", "name": "The Hum-bug Choir"},
 		{"id": "4-4", "kind": "tune", "name": "The Dial Observatory"},
-		{"id": "4-5", "kind": "wires", "name": "The Great Speaker"},
+		{"id": "4-5", "kind": "knots", "name": "The Great Speaker"},
 	]},
 	{"id": "r5", "what": "tea", "owner": "pepperwhistle", "rooms": [
 		{"id": "5-1", "kind": "jugs", "name": "The Water Tank"},
 		{"id": "5-2", "kind": "pipes", "name": "The Pipe Maze"},
-		{"id": "5-3", "kind": "sort", "name": "The Tea Blender"},
+		{"id": "5-3", "kind": "recipe", "name": "The Tea Blender"},
 		{"id": "5-4", "kind": "cams", "name": "The Pantry"},
-		{"id": "5-5", "kind": "pipes", "name": "Piston Plaza"},
+		{"id": "5-5", "kind": "pistons", "name": "Piston Plaza"},
 	]},
 	{"id": "r6", "what": "bertie", "owner": "pockets", "rooms": [
 		{"id": "6-1", "kind": "lights", "name": "The Button Board"},
@@ -54,7 +54,7 @@ const ALL := [
 		{"id": "7-5", "kind": "shadow", "name": "The Moon Theatre"},
 	]},
 	{"id": "r8", "what": "tower", "owner": "nana", "rooms": [
-		{"id": "8-1", "kind": "balance", "name": "The Foundation Weights"},
+		{"id": "8-1", "kind": "crane", "name": "The Foundation Weights"},
 		{"id": "8-2", "kind": "pipes", "name": "The Steam Lift"},
 		{"id": "8-3", "kind": "gears", "name": "The Gear Cathedral"},
 		{"id": "8-4", "kind": "pendulum", "name": "The Pendulum Bridge"},
@@ -66,13 +66,20 @@ const ALL := [
 static var _levels: Dictionary
 
 
+## All puzzles of a room: for each of the three sizes a few to choose from.
 static func levels(room: String) -> Array:
 	if _levels.is_empty():
 		_levels = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json"))
 	return _levels.get(room, [])
 
 
-## A room with all it needs: its levels and the painting of its machine.
+## The puzzle of that size for the `turn`th visit.
+static func level(room: String, size: int, turn := 0) -> Dictionary:
+	var some: Array = levels(room)[size]
+	return some[posmod(turn, some.size())]
+
+
+## A room with all it needs: what it is and the painting of its machine.
 static func find(id: String) -> Dictionary:
 	for r: Dictionary in ALL:
 		var i := 0
@@ -81,7 +88,6 @@ static func find(id: String) -> Dictionary:
 				var out := d.duplicate()
 				out.paint = "music" if r.what == "musicbox" else r.what
 				out.mirror = i % 2 == 1
-				out.levels = levels(id)
 				return out
 			i += 1
 	return {}

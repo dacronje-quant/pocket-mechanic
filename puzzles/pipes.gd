@@ -71,18 +71,17 @@ func build() -> void:
 		add_child(n)
 	for q: Array in lv.cups:
 		var c := int(q[2])
-		var n := Kit.once("teacup%d" % c, func(k: Kit) -> void:
-			k.mat("cream").lathe([Vector2(0, -0.34), Vector2(0.2, -0.34), Vector2(0.34, -0.1), Vector2(0.38, 0.22), Vector2(0.33, 0.22), Vector2(0.28, -0.05), Vector2(0, -0.2)], 26, true)
-			k.torus(Vector3(0.42, 0.0, 0), 0.13, 0.045)
-			k.mat(WATER[c]).torus(Vector3(0, 0.12, 0), 0.375, 0.045, Vector3.UP, 26)
-			k.put(Vector3(0, -0.04, 0.33))
-			Parts.mark(k, [1, 5, 3][c], 0.1, 0.0, 0.05)
-			k.put(Vector3.ZERO))
+		var n: Node3D = _lift(c) if lv.get("skin", "") == "lift" else _cup(c)
 		n.position = _out(int(q[0]), int(q[1])) + Vector3(0, 0, 0.1)
 		n.scale = Vector3.ONE * s * 0.95
 		add_child(n)
-		var tea := Kit.once("tealevel%d" % c, func(k: Kit) -> void: k.mat("glow:" + WATER[c]).post(0.3, 0.33, 0.1, 0.18, 0.02, 24))
-		tea.visible = false
+		var tea: Node3D
+		if lv.get("skin", "") == "lift":
+			tea = _plate(c)
+			tea.position.y = LIFT_LOW
+		else:
+			tea = Kit.once("tealevel%d" % c, func(k: Kit) -> void: k.mat("glow:" + WATER[c]).post(0.3, 0.33, 0.1, 0.18, 0.02, 24))
+			tea.visible = false
 		n.add_child(tea)
 		var steam := Parts.glow(Color(WATER[c]), 1.6)
 		steam.position = Vector3(0, 0.3, 0.2)
@@ -91,6 +90,38 @@ func build() -> void:
 		_cups.append([n, tea, steam])
 		_ok.append(false)
 	_run()
+
+
+static func _cup(c: int) -> Node3D:
+	return Kit.once("teacup%d" % c, func(k: Kit) -> void:
+		k.mat("cream").lathe([Vector2(0, -0.34), Vector2(0.2, -0.34), Vector2(0.34, -0.1), Vector2(0.38, 0.22), Vector2(0.33, 0.22), Vector2(0.28, -0.05), Vector2(0, -0.2)], 26, true)
+		k.torus(Vector3(0.42, 0.0, 0), 0.13, 0.045)
+		k.mat(WATER[c]).torus(Vector3(0, 0.12, 0), 0.375, 0.045, Vector3.UP, 26)
+		k.put(Vector3(0, -0.04, 0.33))
+		Parts.mark(k, [1, 5, 3][c], 0.1, 0.0, 0.05)
+		k.put(Vector3.ZERO))
+
+
+const LIFT_LOW := 0.0
+
+## A steam lift: once steam comes, its plate goes up and carries a bell.
+static func _lift(c: int) -> Node3D:
+	return Kit.once("steamlift%d" % c, func(k: Kit) -> void:
+		k.mat("iron").post(0.36, 0.38, -0.44, -0.34, 0.03, 24)
+		k.mat("copper").post(0.27, 0.27, -0.36, -0.02, 0.03, 24)
+		k.mat(WATER[c]).torus(Vector3(0, -0.08, 0), 0.275, 0.045, Vector3.UP, 26)
+		k.put(Vector3(0, -0.22, 0.26))
+		k.mat("cream")
+		Parts.mark(k, [1, 5, 3][c], 0.1, 0.0, 0.05)
+		k.put(Vector3.ZERO))
+
+
+static func _plate(c: int) -> Node3D:
+	return Kit.once("liftplate%d" % c, func(k: Kit) -> void:
+		k.mat("steel").post(0.09, 0.09, -0.32, 0.02, 0.0, 14)
+		k.mat("brass").post(0.34, 0.34, 0.0, 0.07, 0.02, 24)
+		k.mat("gold").lathe([Vector2(0.24, 0.09), Vector2(0.17, 0.2), Vector2(0.12, 0.34), Vector2(0.0, 0.38)], 20, true)
+		k.ball(Vector3(0, 0.4, 0), 0.05))
 
 
 static var _shines: Dictionary[int, StandardMaterial3D] = {}
@@ -249,7 +280,10 @@ func tick(dt: float) -> void:
 		n.scale = n.scale.lerp(Vector3.ONE * s, 0.2)
 		(_flow[i] as MeshInstance3D).material_override = _shine(wet.get(i, 0))
 	for j in _cups.size():
-		(_cups[j][1] as Node3D).visible = _ok[j]
+		if lv.get("skin", "") == "lift":
+			var up: Node3D = _cups[j][1]
+			up.position.y = ease_to(up.position.y, 0.27 if _ok[j] else LIFT_LOW, dt, 6.0)
+		else: (_cups[j][1] as Node3D).visible = _ok[j]
 		Parts.shine(_cups[j][2], (0.5 + 0.2 * sin(t * 4.0 + j)) if _ok[j] else 0.0)
 		(_cups[j][0] as Node3D).position.y = _out(int(lv.cups[j][0]), int(lv.cups[j][1])).y + (absf(sin(t * 5.0 + j)) * 0.1 if done else 0.0)
 

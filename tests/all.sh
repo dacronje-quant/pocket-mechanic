@@ -1,12 +1,13 @@
 #!/bin/sh
-# Everything that can be checked without a screen, side by side. Fails if anything is wrong.
-cd "$(dirname "$0")/.."; d=$(mktemp -d)
-for t in check_scripts solve fingers mess flow; do
-	{ timeout 600 godot --headless --fixed-fps 60 -s tests/run.gd -- $t > "$d/$t" 2>&1; echo "exit $?" >> "$d/$t"; } &
-done
-wait; bad=0
-for t in check_scripts solve fingers mess flow; do
-	grep -E "^BAD|SCRIPT ERROR|Parse Error|scripts bad|^puzzles|^story told|^flow bad|^fingers|^mess" "$d/$t"
-	if grep -q "SCRIPT ERROR" "$d/$t" || ! grep -q "bad: 0" "$d/$t" || ! grep -q "^exit 0" "$d/$t"; then echo "FAILED $t"; bad=1; fi
-done
+# Everything that can be checked without a screen, in parts side by side. Fails if anything is wrong.
+cd "$(dirname "$0")/.."; d=$(mktemp -d); export d
+printf '%s\n' check_scripts flow "solve 1 2 3 4" "solve 5 6 7 8" "fingers 1 2" "fingers 3" "fingers 4" "fingers 5" "fingers 6" "fingers 7" "fingers 8" \
+	"mess 1 2" "mess 3 4" "mess 5 6" "mess 7 8" > "$d/jobs"
+xargs -P "${JOBS:-$(nproc)}" -I{} sh -c 'f="$d/$(echo "{}" | tr " " _).out"
+	timeout 300 godot --headless --fixed-fps 60 -s tests/run.gd -- {} > "$f" 2>&1; echo "exit $?" >> "$f"' < "$d/jobs"
+bad=0
+while read -r j; do
+	f="$d/$(echo "$j" | tr " " _).out"; echo "$j: $(grep -E "^BAD|SCRIPT ERROR|Parse Error|scripts bad|^puzzles|^story told|^flow bad|^fingers|^mess" "$f")"
+	if grep -q "SCRIPT ERROR" "$f" || ! grep -q "bad: 0" "$f" || ! grep -q "^exit 0" "$f"; then echo "FAILED $j"; bad=1; fi
+done < "$d/jobs"
 rm -r "$d"; exit $bad

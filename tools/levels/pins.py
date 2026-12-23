@@ -25,3 +25,10 @@ def make():
         one("ccggaag.ffeeddc.", [4, 5, 9, 10, 14], ghost=[9]),
         one("eefggfedccdeedd.", [2, 5, 9, 12], bent=[3, 7, 10, 14], pace=1.15),
     ]}
+
+def more():
+    return {"2-2": [[one("edc.edc.", [1, 6], ghost=[1, 6]), one("cdeccdec", [2, 5], ghost=[2, 5])],
+                    # Brother John; Mary's lamb
+                    [one("cdeccdecefg.efg.", [2, 6, 9, 13], ghost=[2]), one("edcdeee.ddd.egg.", [1, 4, 9, 14], ghost=[9])],
+                    # London Bridge; Row your boat
+                    [one("gagfefg.def.efg.", [1, 5, 9, 13], bent=[3, 8, 12], pace=1.15), one("c.c.cde.edefg...", [2, 6, 9], bent=[4, 8, 12], pace=1.15)]]}

@@ -2,7 +2,7 @@ extends Node
 ## What is remembered: up to three players, and how loud things are.
 
 const PATH := "user://pocket.json"
-const EMPTY := {"story": [], "gears": {}, "gifts": [], "treasures": [], "hat": "", "key": "eight", "paint": "copper", "tess_hat": "", "tess_key": "heart"}
+const EMPTY := {"story": [], "gears": {}, "turns": {}, "gifts": [], "treasures": [], "hat": "", "key": "eight", "paint": "copper", "tess_hat": "", "tess_key": "heart"}
 
 var settings := {"music": 1.0, "sfx": 1.0, "voice": 1.0, "words": true, "calm": false}
 var players: Array = [null, null, null]
@@ -69,8 +69,15 @@ func gears(room: String) -> int:
 func win(room: String, size: int) -> bool:
 	var had := gears(room)
 	me.gears[room] = had | (1 << size)
+	me.turns["%s/%d" % [room, size]] = turn(room, size) + 1
 	write()
 	return had & (1 << size) == 0
+
+
+## How often a puzzle of this size was finished here: whoever comes again gets another one.
+func turn(room: String, size: int) -> int:
+	var v: Variant = me.turns.get("%s/%d" % [room, size], 0)
+	return int(v) if v is float or v is int else 0
 
 
 func gear_count() -> int:

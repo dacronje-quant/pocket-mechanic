@@ -17,9 +17,10 @@ Puzzle story for children of 4 to 10. Godot 4.7, GDScript, `gl_compatibility`. R
 
 ## Commands
 - `godot --headless --import` after a fresh clone, then `sh tests/all.sh` (about a minute)
-- `godot --headless --fixed-fps 60 -s tests/run.gd -- fingers 3-5`: one test, one room
+- `godot --headless --fixed-fps 60 -s tests/run.gd -- fingers 3-5`: one test, one room (`3` for a whole machine)
+- `sh tests/shot.sh out.jpg "3-5 2.1 4 60"`: a puzzle as a picture: room, size.which, moves made (or `solved`), frames
 - `sh tests/look.sh out.jpg "story:r1d 5" "house:r3 1 a,+r3_3 2,0,1"`: pictures of screens (needs Xvfb)
-- `python3 tools/levels/make.py [kinds]`: makes `data/levels.json` again
+- `python3 tools/levels/make.py [kinds]`: makes `data/levels.json` again (room → size → a few puzzles; `more()` in a maker holds the hand-made extra ones)
 - `sh tools/scenes/all.sh <folder>`: every picture of the town, rooms and machines again (Blender: `pip install bpy pillow`; what the folder
   already holds is kept, so delete the ones you changed). `scenes.py street-day out.png 40 12` and `machines.py tea lit out.png 500 12` make one, quickly
 - `godot --headless --export-release Web docs/play/index.html`, then `node tests/web/play.js <folder>`

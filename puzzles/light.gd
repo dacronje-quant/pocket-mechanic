@@ -1,6 +1,6 @@
 extends Puzzle
 ## Turn the mirrors until light of the right colour reaches every star.
-## lv: {w, h, src: [[x, y, dir, colour]], parts: [[x, y, kind, turn, fixed]], stars: [[x, y, colour]],
+## lv.skin "faces": the stars are the faces of the tower clock. lv: {w, h, src: [[x, y, dir, colour]], parts: [[x, y, kind, turn, fixed]], stars: [[x, y, colour]],
 ## sol: [turn]}  dir 0 up 1 right 2 down 3 left; colours are bits: 1 red 2 green 4 blue, 7 white.
 ## kinds: "m" mirror (turn 0 "/", 1 "\"), "h" half mirror, "p" prism: white light leaves it red to
 ## the left, green straight on, blue to the right; "r" "g" "b" coloured glass, "w" a wall.
@@ -55,10 +55,11 @@ func build() -> void:
 		n.add_child(Kit.once("starcup%d" % c, func(k: Kit) -> void:
 			k.mat("iron").disc(0.42, -0.3, -0.2, 0.03, 30)
 			k.mat(COL[c]).disc(0.42, -0.22, -0.14, 0.02, 30, 0.35)))
-		var a := Kit.once("staroff%d" % c, func(k: Kit) -> void:
+		var face: bool = lv.get("skin", "") == "faces"
+		var a := _face(c, false) if face else Kit.once("staroff%d" % c, func(k: Kit) -> void:
 			k.mat("#" + Color(COL[c]).darkened(0.55).to_html(false))
 			Parts.mark(k, 1, 0.3, -0.15, 0.16))
-		var b := Kit.once("staron%d" % c, func(k: Kit) -> void:
+		var b := _face(c, true) if face else Kit.once("staron%d" % c, func(k: Kit) -> void:
 			k.mat("glow:" + COL[c])
 			Parts.mark(k, 1, 0.33, -0.15, 0.2))
 		n.add_child(a)
@@ -70,6 +71,17 @@ func build() -> void:
 		_stars.append([n, a, b, g])
 		_got.append(0)
 	_trace()
+
+
+## A face of the tower clock, dark or lit from inside.
+static func _face(c: int, lit: bool) -> MeshInstance3D:
+	return Kit.once("towerface%d%s" % [c, lit], func(k: Kit) -> void:
+		k.mat("glow:" + (COL[c] if c != 7 else "#ffe9a8") if lit else "#" + Color(COL[c]).darkened(0.6).to_html(false)).disc(0.35, -0.16, -0.06, 0.02, 30)
+		k.mat("#2a2440")
+		for i in 12: k.put(Vector3(cos(TAU * i / 12) * 0.28, sin(TAU * i / 12) * 0.28, -0.06)).disc(0.035 if i % 3 == 0 else 0.018, 0.0, 0.02, 0.0, 8)
+		k.put(Vector3.ZERO)
+		k.box(Vector3(0, 0.1, -0.03), Vector3(0.05, 0.24, 0.03), 0.01)
+		k.box(Vector3(0.07, 0, -0.03), Vector3(0.18, 0.05, 0.03), 0.01))
 
 
 static func _part(k: Kit, kind: String, fixed: bool) -> void:
@@ -245,7 +257,7 @@ func tick(dt: float) -> void:
 		_nodes[i].scale = _nodes[i].scale.lerp(Vector3.ONE * s, 0.2)
 	for j in _stars.size():
 		if (_stars[j][2] as Node3D).visible:
-			(_stars[j][2] as Node3D).rotation.z = sin(t * 2.0 + j) * 0.15 + (t * 1.5 if done else 0.0)
+			(_stars[j][2] as Node3D).rotation.z = sin(t * 2.0 + j) * 0.15 + (t * 1.5 if done and not lv.has("skin") else 0.0)
 			Parts.shine(_stars[j][3], 0.6 + 0.2 * sin(t * 4.0 + j))
 
 

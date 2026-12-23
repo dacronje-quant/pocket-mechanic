@@ -103,14 +103,14 @@ func _fill(i: int) -> void:
 	for q in 3:
 		if Save.gears(d.id) & (1 << q): best = q
 	if puzzles[i]: puzzles[i].queue_free()
-	puzzles[i] = _make(d, best, sets[i], true)
+	puzzles[i] = _make(d, best, sets[i], true, maxi(Save.turn(d.id, best) - 1, 0))      # the one that was mended last
 
 
-func _make(d: Dictionary, which: int, s: RoomSet, solve: bool) -> Puzzle:
+func _make(d: Dictionary, which: int, s: RoomSet, solve: bool, turn: int) -> Puzzle:
 	var p: Puzzle = (load("res://puzzles/%s.gd" % d.kind) as GDScript).new()
 	s.add_child(p)
 	p.kip = kip
-	p.start((d.levels[which] as Dictionary).duplicate(true), which, s, solve)
+	p.start(Rooms.level(d.id, which, turn).duplicate(true), which, s, solve)
 	return p
 
 
@@ -173,8 +173,8 @@ func _buttons() -> void:
 	_b.home.icon = "home" if far else "house"
 	_b.next.shown = not far and won
 	_b.next.pulse = won and size_won_first
-	_b.more.shown = not far and won and size < 2
-	if size < 2: _b.more.icon = "gear%d_now" % (size + 2)
+	_b.more.shown = not far and won
+	_b.more.icon = "gear%d_now" % mini(size + 2, 3)
 	_b.more.pulse = won and not size_won_first
 	_b.more.corner = Vector2(0.5, 1)
 	_b.lever.shown = far and all_mended() and not _running
@@ -258,7 +258,7 @@ func enter(i: int, which := -1) -> void:
 	now = i
 	fingers.clear()
 	if puzzles[i]: puzzles[i].queue_free()
-	puzzles[i] = _make(d, size, sets[i], false)
+	puzzles[i] = _make(d, size, sets[i], false, Save.turn(d.id, size))
 	play = puzzles[i]
 	play.solved.connect(_won)
 	play.changed.connect(func() -> void:
@@ -398,7 +398,13 @@ func _coin(to: Vector2) -> void:
 		Snd.play("coin"))
 
 
-func _bigger() -> void: _resize(size + 1)
+## A bigger puzzle, or after the biggest another of that size.
+func _bigger() -> void:
+	if size < 2: _resize(size + 1)
+	elif not _busy:
+		Snd.hush()
+		play = null
+		enter(now, size)
 
 
 ## On from a mended room: a surprise, the doll's house, or thanks for all fifteen gears.

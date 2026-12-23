@@ -32,8 +32,7 @@ def one(r, skin, colours, cap, empty, least):
 
 def make():
     r = random.Random(5)
-    return {"2-1": [one(r, "spool", [0, 1], 3, 1, 4), one(r, "spool", [0, 1, 2, 3], 3, 1, 8), one(r, "spool", [0, 1, 2, 3, 4], 4, 2, 13)],
-            "5-3": [one(r, "tea", [2, 3, 5], 3, 1, 6), one(r, "tea", [0, 2, 3, 5], 4, 2, 10), one(r, "tea", [0, 1, 2, 3, 4, 5], 4, 2, 17)]}
+    return {"2-1": [one(r, "spool", [0, 1], 3, 1, 4), one(r, "spool", [0, 1, 2, 3], 3, 1, 8), one(r, "spool", [0, 1, 2, 3, 4], 4, 2, 13)]}
 
 if __name__ == "__main__":
     for k, v in make().items(): print(k, [l["least"] for l in v])

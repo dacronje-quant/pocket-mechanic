@@ -52,6 +52,18 @@ def make():
                     one(["o..o", ".##.", ".##.", "o..o"], [0, 3, 0], 6, ALL, True),
                     one(["####o", "###o.", "##o.#", "#o.##", "o.###"], [0, 4, 0], 6, ALL, True)]}
 
+
+def more():
+    def way(m, start, cards=ALL):
+        l = one(m, start, 12, cards); l["slots"] = len(l["sol"]); return l
+    GO = ["go", "stamp"]
+    return {"6-4": [[way([".o.o"], [0, 0, 1], GO), way(["o...."], [4, 0, 3], GO)],
+                    [way(["...o", "o##.", "...."], [0, 2, 0]), way(["#o.", "..#", ".oo"], [2, 0, 3])],
+                    [way(["o.o", "#.#", ".o."], [2, 0, 3]), way(["oo.", "..o", "#.#"], [1, 2, 0])]],
+            "6-5": [[one([".oooo"], [0, 0, 1], 4, GO, True), one(["o..o..o"], [0, 0, 1], 5, GO, True)],
+                    [one(["ooo", "o#o", "ooo"], [0, 0, 1], 6, ALL, True), one(["o.o", "...", "o.o"], [0, 2, 0], 6, ALL, True)],
+                    [one(["o..####", "##o..##", "####o.."], [0, 0, 1], 6, ALL, True), one(["###.o", "##.o#", "#.o##", ".o###"], [0, 3, 1], 6, ALL, True)]]}
+
 if __name__ == "__main__":
     for k, v in make().items():
         for l in v: print(k, l["slots"], l["sol"])

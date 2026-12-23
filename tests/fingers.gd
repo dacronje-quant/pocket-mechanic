@@ -20,10 +20,12 @@ func _ready() -> void:
 		await g.go("house:" + str(r.id))
 		await _f(4)
 		for i in r.rooms.size():
-			if not args.is_empty() and not r.rooms[i].id in args: continue
+			if not args.is_empty() and not (r.rooms[i].id in args or str(r.id).substr(1) in args): continue
 			for size in 3:
-				await _play(r.rooms[i], i, size)
-				n += 1
+				for turn in Rooms.levels(r.rooms[i].id)[size].size():
+					Save.me.turns["%s/%d" % [r.rooms[i].id, size]] = turn
+					await _play(r.rooms[i], i, size)
+					n += 1
 			if g.screen is House and (g.screen as House).now >= 0:
 				(g.screen as House).leave()
 				await _f(30)

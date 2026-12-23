@@ -54,5 +54,4 @@ def one(r, w, h, k, least=3):
 
 def make():
     r = random.Random(11)
-    return {"4-1": [one(r, 4, 3, 2), one(r, 5, 5, 4), one(r, 6, 6, 5)],
-            "4-5": [one(r, 5, 4, 3), one(r, 6, 5, 5), one(r, 8, 6, 7)]}
+    return {"4-1": [one(r, 4, 3, 2), one(r, 5, 5, 4), one(r, 6, 6, 5)]}

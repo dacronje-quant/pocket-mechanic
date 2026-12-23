@@ -18,11 +18,13 @@ func _ready() -> void:
 	rng.seed = 7
 	var n := 0
 	for r: Dictionary in Rooms.ALL:
+		if not args.is_empty() and not Array(args).any(func(a: String) -> bool: return a.begins_with(str(r.id).substr(1))): continue
 		await g.go("house:" + str(r.id))
 		await _f(4)
 		for i in r.rooms.size():
-			if not args.is_empty() and not r.rooms[i].id in args: continue
+			if not args.is_empty() and not (r.rooms[i].id in args or str(r.id).substr(1) in args): continue
 			for size in 3:
+				Save.me.turns["%s/%d" % [r.rooms[i].id, size]] = size + i
 				await _play(r.rooms[i], i, size)
 				n += 1
 			(g.screen as House).leave()
