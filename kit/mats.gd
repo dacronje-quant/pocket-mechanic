@@ -63,6 +63,13 @@ static func _make(name: String) -> Material:
 		f.roughness = 0.9
 		f.metallic_specular = 0.2
 		return f
+	if name.begins_with("flat:"):
+		# exactly this colour, whatever the light; with an alpha it is mist
+		var u := StandardMaterial3D.new()
+		u.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		u.albedo_color = Color(name.substr(5))
+		if u.albedo_color.a < 1.0: u.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		return u
 	if name.begins_with("light:"):
 		# Pure light, added to whatever is behind.
 		var l := StandardMaterial3D.new()
@@ -71,6 +78,9 @@ static func _make(name: String) -> Material:
 		l.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		l.albedo_color = Color(name.substr(6))
 		return l
+	# "clean:gold": the same without scratches and dirt, for things seen from far away
+	var clean := name.begins_with("clean:")
+	if clean: name = name.substr(6)
 	var s := ShaderMaterial.new()
 	s.shader = preload("res://kit/toy.gdshader")
 	s.set_shader_parameter("noise", _noise)
@@ -84,6 +94,9 @@ static func _make(name: String) -> Material:
 	s.set_shader_parameter("worn", Color(d[1] as String))
 	for k: Array in [["metal", 2], ["rough", 3], ["wear", 4], ["grime", 5]]:
 		s.set_shader_parameter(k[0], d[k[1]])
+	if clean:
+		s.set_shader_parameter("wear", 0.0)
+		s.set_shader_parameter("grime", 0.06)
 	if name.contains("wood"):
 		s.set_shader_parameter("stretch", 7.0)
 		s.set_shader_parameter("scale", 0.9)

@@ -248,6 +248,8 @@ func hop_to(p: Vector3, height := 1.0, time := 0.55) -> void:
 
 
 func do(act: String, time := 1.2) -> void:
+	if _act == "hop" and act != "hop":
+		position = _hop_to
 	_act = act
 	_act_t = 0.0
 	_act_len = time

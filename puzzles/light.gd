@@ -90,7 +90,7 @@ static func _part(k: Kit, kind: String, fixed: bool) -> void:
 			k.tube([Vector3(cos(a) * 0.4, sin(a) * 0.4 - 0.03, 0.25), Vector3(cos(a + TAU / 3) * 0.4, sin(a + TAU / 3) * 0.4 - 0.03, 0.25)], 0.025, 6)
 		return
 	# drawn lying along x; turned by the puzzle
-	k.mat("iron" if fixed else "gold").disc(0.4, -0.3, -0.18, 0.04, 30)
+	k.mat("iron" if fixed else ("gold" if kind == "m" else "#4fb3c9")).disc(0.4, -0.3, -0.18, 0.04, 30)
 	if not fixed:
 		k.mat("cream")
 		for a: float in [PI / 2, -PI / 2]:

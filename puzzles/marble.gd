@@ -5,7 +5,6 @@ extends Puzzle
 ## tray: [parts], marbles: [colour], tins: [[x, colour]], sol: [part per empty spot]}
 
 const SX := 1.05
-const SY := 1.12
 
 var on: Array = []                  # part on every spot: String or null
 var _pc: Array = []
@@ -23,6 +22,9 @@ var _lever: Node3D
 var _hop: Array = []
 
 
+var SY := 1.12
+
+
 func _v(x: float, y: float, z := 0.0) -> Vector3:
 	return Vector3(x * SX, 2.35 - y * SY, z)
 
@@ -31,7 +33,7 @@ static func part(kind: String) -> Node3D:
 	return Kit.once("run" + ("F" if kind == "G" else kind), func(k: Kit) -> void:
 		if kind in ["F", "G"]:
 			k.mat("#4fb3c9")
-			k.prism([Vector2(-0.56, 0.24), Vector2(-0.06, -0.12), Vector2(0, 0.46), Vector2(0.06, -0.12), Vector2(0.56, 0.24), Vector2(0.5, 0.08), Vector2(0, -0.3), Vector2(-0.5, 0.08)], -0.22, 0.12, 0.03)
+			k.prism([Vector2(-0.56, 0.14), Vector2(-0.09, 0.02), Vector2(-0.07, 0.5), Vector2(0.07, 0.5), Vector2(0.09, 0.02), Vector2(0.56, 0.14), Vector2(0.56, -0.06), Vector2(0, -0.26), Vector2(-0.56, -0.06)], -0.22, 0.12, 0.03)
 			k.mat("gold").disc(0.15, 0.08, 0.2, 0.03)
 		else:
 			var d := -1.0 if kind == "L" else 1.0
@@ -43,6 +45,7 @@ static func part(kind: String) -> Node3D:
 
 
 func build() -> void:
+	SY = minf(1.12, 3.55 / (float(lv.rows) + 0.05))
 	var tins := {}
 	add_child(Kit.once("runback%s" % JSON.stringify(lv.spots).md5_text(), func(k: Kit) -> void:
 		k.mat("plain:#5a6690")

@@ -2,7 +2,7 @@
 # tests/shot.sh out.jpg "room size [solved|N] [frames]" ...   several puzzles on one sheet
 cd "$(dirname "$0")/.."; out=$1; shift; rm -f /tmp/pm_shot_*.png
 pgrep Xvfb >/dev/null || { Xvfb :99 -screen 0 1600x900x24 -nolisten tcp >/dev/null 2>&1 & sleep 1; }
-DISPLAY=:99 timeout 110 godot --resolution ${RES:-1280x720} -s tests/run.gd -- play /tmp "$@" 2>&1 | grep -A3 -E "SCRIPT|Parse|SHADER|ERROR" | sed "/Pages in use/,\$d" | grep -vi "audio\|alsa\|status < 0\|init_output" | head -${LINES_MAX:-30}
+DISPLAY=:99 timeout 110 godot --resolution ${RES:-1280x720} -s tests/run.gd -- play /tmp "$@" 2>&1 | grep -A3 -E "SCRIPT|Parse|SHADER|ERROR" | sed "/Pages in use/,\$d;/never freed/,\$d" | grep -vi "audio\|alsa\|status < 0\|init_output" | head -${LINES_MAX:-30}
 python3 - "$out" <<'P'
 import glob, sys
 from PIL import Image

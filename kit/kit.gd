@@ -97,6 +97,13 @@ func box(mid: Vector3, size: Vector3, bevel := 0.03) -> void:
 ## Turned on a lathe round the z axis (or y with `upright`): profile of (radius, height).
 func lathe(profile: PackedVector2Array, segs := 24, upright := false, smooth := true, arc := TAU) -> void:
 	var cnt := profile.size()
+	# the outside is on the right of a line that goes up; turn it round if it was drawn downwards
+	var up := 0.0
+	for k in cnt - 1:
+		up += (profile[k].x + profile[k + 1].x) * (profile[k + 1].y - profile[k].y)
+	if up < 0.0:
+		profile = profile.duplicate()
+		profile.reverse()
 	for k in cnt - 1:
 		var a := profile[k]
 		var b := profile[k + 1]

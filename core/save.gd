@@ -2,7 +2,7 @@ extends Node
 ## What is remembered: up to three players, and how loud things are.
 
 const PATH := "user://pocket.json"
-const EMPTY := {"kip": "copper", "size": 1, "story": [], "gears": {}, "shown": [], "treasures": [], "hat": "", "key": "eight", "paint": "copper", "tess_hat": "", "tess_key": "heart", "nest": [], "tunes": []}
+const EMPTY := {"story": [], "gears": {}, "gifts": [], "treasures": [], "hat": "", "key": "eight", "paint": "copper", "tess_hat": "", "tess_key": "heart"}
 
 var settings := {"music": 1.0, "sfx": 1.0, "voice": 1.0, "words": true, "calm": false}
 var players: Array = [null, null, null]
@@ -21,7 +21,7 @@ func _enter_tree() -> void:
 			var ps: Array = d.get("players", [])
 			for i in mini(3, ps.size()):
 				if ps[i] is Dictionary:
-					players[i] = (ps[i] as Dictionary).merged(EMPTY)
+					players[i] = (ps[i] as Dictionary).merged(EMPTY.duplicate(true))
 			who = clampi(int(d.get("who", 0)), 0, 2)
 
 

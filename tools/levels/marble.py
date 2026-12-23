@@ -28,7 +28,7 @@ def one(r, rows, empty, marbles, extra, kinds):
                 if p == "F": st[x, y] = "G"
                 if p == "G": st[x, y] = "F"
                 x += -1 if p in "LF" else 1
-        if len(used) < empty: continue
+        if len(used) < max(empty, [0, 0, 3, 5, 8][rows]): continue
         hole = r.sample(sorted(used), empty)
         idx = [i for i, s in enumerate(spots) if s in hole]
         sol = [parts[i] for i in idx]; tray = sol + [r.choice(kinds) for _ in range(extra)]

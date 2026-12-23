@@ -1,0 +1,27 @@
+# Solves every puzzle and plays the whole story on every push.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot
+        run: |
+          set -euo pipefail
+          TAG="4.7-stable"
+          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/${TAG}/Godot_v${TAG}_linux.x86_64.zip"
+          sudo unzip -q -p /tmp/godot.zip "Godot_v${TAG}_linux.x86_64" | sudo tee /usr/local/bin/godot > /dev/null
+          sudo chmod +x /usr/local/bin/godot
+      - run: godot --headless --import
+      - run: sh tests/all.sh

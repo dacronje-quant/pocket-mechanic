@@ -137,14 +137,16 @@ func _line_up(now := false) -> void:
 
 
 ## Where a train sent off now would end; turns the switches it crosses if they flip.
+var ahead: Array[int] = []
+
 func _follow() -> Array:
 	var line := _curve(FROM - Vector2(1.2, 0), _node(0))
 	var i := 0
 	while i >= 0:
-		var c := int(lv.nodes[i][2 + set_to[i]])
+		var c := int(lv.nodes[i][2 + ahead[i]])
 		line.append_array(_curve(_node(i), _end(c)))
 		if lv.get("flip", false):
-			set_to[i] = 1 - set_to[i]
+			ahead[i] = 1 - ahead[i]
 		i = c
 	return [line, -i - 1]
 
@@ -154,10 +156,10 @@ func _send(now := false) -> void:
 		return
 	if sent == 0:
 		_tried = set_to.duplicate()
-	var keep := set_to.duplicate()
+	# where the switches will stand once the trains before this one have passed
+	if sent == 0 or not lv.get("flip", false): ahead = set_to.duplicate()
 	var r := _follow()
-	if not now:
-		set_to = keep       # they turn when the train is there
+	if now: set_to = ahead.duplicate()      # otherwise they turn when the train is there
 	if now:
 		home[sent] = r[1]
 	else:

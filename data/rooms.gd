@@ -59,6 +59,7 @@ const ALL := [
 		{"id": "8-3", "kind": "gears", "name": "The Gear Cathedral"},
 		{"id": "8-4", "kind": "pendulum", "name": "The Pendulum Bridge"},
 		{"id": "8-5", "kind": "light", "name": "The Four Faces"},
+		{"id": "8-6", "kind": "nest", "name": "Magnus's Nest"},
 	]},
 ]
 
