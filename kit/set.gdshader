@@ -10,8 +10,8 @@ uniform vec2 size = vec2(16.0, 9.0);
 uniform float ambient = 0.56;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float mirror = 1.0;
-uniform float soft = 2.6;       // how blurred: scenery must never compete with the puzzle
-uniform float quiet = 0.42;     // how far it steps back: darker and greyer
+uniform float soft = 3.3;       // how blurred: scenery must never compete with the puzzle
+uniform float quiet = 0.52;     // how far it steps back: darker and greyer
 uniform float dim = 0.0;       // 1: a room nobody has mended yet
 
 varying vec3 wp;

@@ -33,7 +33,7 @@ static func of(name: String, with_ink := true, bold := false) -> Material:
 	if _made.has(key):
 		return _made[key]
 	var m := _make(name)
-	if with_ink and m is ShaderMaterial and not name.begins_with("glass"):
+	if with_ink and m is ShaderMaterial:
 		if _ink == null:
 			_ink = ShaderMaterial.new()
 			_ink.shader = preload("res://kit/ink.gdshader")
@@ -57,6 +57,12 @@ static func _make(name: String) -> Material:
 		g.rim_enabled = true
 		g.rim = 0.6
 		return g
+	if name.begins_with("plain:"):
+		var f := StandardMaterial3D.new()
+		f.albedo_color = Color(name.substr(6)).darkened(0.17)
+		f.roughness = 0.9
+		f.metallic_specular = 0.2
+		return f
 	if name.begins_with("light:"):
 		# Pure light, added to whatever is behind.
 		var l := StandardMaterial3D.new()
@@ -69,9 +75,6 @@ static func _make(name: String) -> Material:
 	s.shader = preload("res://kit/toy.gdshader")
 	s.set_shader_parameter("noise", _noise)
 	var d: Array = METALS.get(name, [])
-	if name.begins_with("plain:"):
-		var q := Color(name.substr(6))
-		d = [q.to_html(false), q.darkened(0.3).to_html(false), 0.0, 0.85, 0.0, 0.0]
 	if d.is_empty():
 		var c := Color(name.substr(5) if glow else name)
 		d = [c.to_html(false), c.darkened(0.45).to_html(false), 0.12, 0.38, 0.0 if glow else 0.1, 0.12 if glow else 0.28]

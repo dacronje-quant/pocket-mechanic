@@ -12,4 +12,4 @@ kinds = sys.argv[1:] or sorted(f[:-3] for f in os.listdir(here) if f.endswith(".
 for k in kinds:
     print(k)
     d.update(importlib.import_module(k).make())
-json.dump(dict(sorted(d.items())), open(path, "w"), separators=(",", ":"))
+    json.dump(dict(sorted(d.items())), open(path, "w"), separators=(",", ":"))
