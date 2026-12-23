@@ -30,7 +30,23 @@ func _init(sign_: String, where: Vector2, from: Vector2, width := 104.0) -> void
 
 
 func place() -> Vector2:
-	return get_viewport_rect().size * corner + off
+	var v := get_viewport_rect().size
+	return v * corner + off + _clear_of_notch(v)
+
+
+## Out from under cameras and round corners of the glass: [left, top, right, bottom] in pixels.
+func _clear_of_notch(v: Vector2) -> Vector2:
+	if not OS.has_feature("mobile"): return Vector2.ZERO
+	var w := Vector2(DisplayServer.window_get_size())
+	var s := Rect2(DisplayServer.get_display_safe_area())
+	if w.x <= 0.0 or s.size.x <= 0.0: return Vector2.ZERO
+	var k := v / w
+	var by := Vector2.ZERO
+	if corner.x == 0.0: by.x = s.position.x * k.x
+	elif corner.x == 1.0: by.x = -maxf(0.0, w.x - s.end.x) * k.x
+	if corner.y == 0.0: by.y = s.position.y * k.y
+	elif corner.y == 1.0: by.y = -maxf(0.0, w.y - s.end.y) * k.y
+	return by
 
 
 func hit(p: Vector2) -> bool:

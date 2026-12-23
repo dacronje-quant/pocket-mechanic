@@ -34,6 +34,8 @@ func _ready() -> void:
 				await get_tree().process_frame
 		g.quick = false
 		var k := 0
+		await get_tree().process_frame
+		print("%s: %d draw calls, %d k triangles" % [args[n], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 		for s in a[1].split(","):
 			await get_tree().create_timer(float(s)).timeout
 			get_viewport().get_texture().get_image().save_png("%s/pm_shot_%02d%s.png" % [args[0], n, char(97 + k)])

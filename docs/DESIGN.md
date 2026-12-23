@@ -13,3 +13,14 @@ For children of 4 to 10. Made with Godot 4.7; it runs in a browser and on Androi
 ## A repair
 Doorbell and story → the machine opens like a doll's house → room by room → the great lever: the power runs
 through every room you mended in one long shot → the owner's joy, a lost treasure given back, a gift for Kip.
+
+## Pictures
+- **Calm behind, clear in front.** Rooms and streets are built in Godot from flat, soft colours. Only things you can touch
+  have an ink outline and shine.
+- **Kip and Tess are toys**, built and moved in Godot. **The townsfolk are paintings** cut out of paper: they breathe, sway,
+  look about and nod while they speak, so the two never look like the same kind of thing.
+- One big green button is always the way on.
+
+## How puzzles get harder
+Each kind is met small. The middle and big ones add one idea (a switch that turns by itself, a colour that must be mixed),
+never just more pieces. Levels are made backwards from their solution or checked by a solver, and sorted by the moves they need.

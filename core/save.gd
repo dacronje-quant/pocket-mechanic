@@ -14,8 +14,10 @@ func _enter_tree() -> void:
 	if DisplayServer.get_name() == "headless" or "nosave" in OS.get_cmdline_user_args():
 		frozen = true
 		return
-	if FileAccess.file_exists(PATH):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var kept := _in_browser()
+	if kept == "" and FileAccess.file_exists(PATH): kept = FileAccess.get_file_as_string(PATH)
+	if kept != "":
+		var d: Variant = JSON.parse_string(kept)
 		if d is Dictionary:
 			settings.merge(d.get("settings", {}), true)
 			var ps: Array = d.get("players", [])
@@ -28,9 +30,17 @@ func _enter_tree() -> void:
 func write() -> void:
 	if frozen:
 		return
+	var all := JSON.stringify({"settings": settings, "players": players, "who": who})
+	if OS.has_feature("web"):      # at once, even if the page is closed the next moment
+		JavaScriptBridge.eval("try { localStorage.setItem('pocket-godot', %s) } catch (e) {}" % JSON.stringify(all), true)
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify({"settings": settings, "players": players, "who": who}))
+	if f: f.store_string(all)
+
+
+func _in_browser() -> String:
+	if not OS.has_feature("web"): return ""
+	var v: Variant = JavaScriptBridge.eval("(() => { try { return localStorage.getItem('pocket-godot') || '' } catch (e) { return '' } })()", true)
+	return v if v is String else ""
 
 
 var me: Dictionary:

@@ -13,5 +13,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'applic
   let n = 0; const shot = async (s) => { await p.waitForTimeout(s * 1000); await p.screenshot({ path: `${out}/web_${w}_${n++}.png` }); };
   const tap = (x, y) => p.touchscreen.tap(+w * x, +h * y);
   await shot(5); await tap(.5, .5 + 74 / 720); await shot(9); await tap(1 - 66 / 1280 * (1280 / w) , 66 / 720); await shot(9);
+  await p.reload(); await p.waitForTimeout(8000); await shot(1);      // the story goes on where it was
+  const kept = await p.evaluate(() => localStorage.getItem('pocket-godot') || ''); if (!kept.includes('prologue')) bad.push('progress was not kept');
+  await tap(.5, .5 + 74 / 720); await shot(5);
   console.log('errors:', bad.length); bad.slice(0, 6).forEach(x => console.log(x)); await b.close(); srv.close(); process.exit(bad.length ? 1 : 0);
 })();
