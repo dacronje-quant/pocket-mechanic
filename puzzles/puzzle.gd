@@ -62,7 +62,9 @@ func start(level: Dictionary, size: int, set_room: RoomSet, solve := false) -> v
 	room = set_room
 	build()
 	if solve:
+		Snd.deaf = true
 		solve_all()
+		Snd.deaf = false
 
 
 func solve_all() -> void:
@@ -215,9 +217,11 @@ func _process(dt: float) -> void:
 	t += dt
 	if done:
 		won_t += dt
+	Snd.deaf = room != null and not room.near      # behind its window a mended machine goes on without a sound
 	for p in pieces:
 		p.tick(dt)
 	tick(dt)
+	Snd.deaf = false
 
 
 ## Moves something towards a value at the same pace whatever the frame rate.

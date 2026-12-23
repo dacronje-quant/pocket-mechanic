@@ -43,6 +43,7 @@ func go(where: String) -> void:
 	_busy = true
 	if screen:
 		screen.leaving = true
+		Snd.settle()
 		if not quick:
 			var t := create_tween()
 			t.tween_method(_shut, 1.0, 0.0, 0.38).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)

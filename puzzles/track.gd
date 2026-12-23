@@ -11,6 +11,7 @@ var _bits: Array[Node3D] = []
 var _spare: Array[Node3D] = []
 var _train: Array[Node3D] = []
 var _folk: Dictionary[Vector2i, Node3D] = {}
+var _aboard: Array[Vector2i] = []      # who has cheered
 var _draw := false
 var _rocks: Dictionary[Vector2i, bool] = {}
 var _go := 0.0
@@ -320,7 +321,8 @@ func tick(dt: float) -> void:
 			var n := _folk[c]
 			if on >= 0 and _go > on + 0.4:
 				_seat += 1
-				if n.get_parent() == self:
+				if not c in _aboard:
+					_aboard.append(c)
 					Snd.play("cheer", 1.3, 0.5)
 				n.position = _train[mini(_seat, _train.size() - 1)].position + Vector3(0, 0.1 * s, -0.12)
 				n.scale = Vector3.ONE * s * 0.62

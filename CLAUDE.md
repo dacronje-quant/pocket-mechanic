@@ -18,6 +18,7 @@ Puzzle story for children of 4 to 10. Godot 4.7, GDScript, `gl_compatibility`. R
 ## Commands
 - `godot --headless --import` after a fresh clone, then `sh tests/all.sh` (about a minute)
 - `godot --headless --fixed-fps 60 -s tests/run.gd -- fingers 3-5`: one test, one room (`3` for a whole machine)
+- `… -- sound 3-1`: listens whether a mended room stays quiet once it is left. Puzzles play sounds through `Snd`; `Puzzle` mutes them when nobody looks
 - `sh tests/shot.sh out.jpg "3-5 2.1 4 60"`: a puzzle as a picture: room, size.which, moves made (or `solved`), frames
 - `sh tests/look.sh out.jpg "story:r1d 5" "house:r3 1 a,+r3_3 2,0,1"`: pictures of screens (needs Xvfb)
 - `python3 tools/levels/make.py [kinds]`: makes `data/levels.json` again (room → size → a few puzzles; `more()` in a maker holds the hand-made extra ones)

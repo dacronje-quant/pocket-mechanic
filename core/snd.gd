@@ -19,6 +19,9 @@ var speaking := ""
 var _hush := 1.0
 var _loop: Dictionary[String, AudioStreamPlayer] = {}
 var silent := false   # for tests
+var deaf := false     # while a puzzle nobody is looking at does its thing: see Puzzle
+var asked: Dictionary[String, int] = {}   # how often each sound was asked for, for tests
+var _fading: Array[AudioStreamPlayer] = []
 
 
 func _ready() -> void:
@@ -62,6 +65,8 @@ func _get_stream(path: String) -> AudioStream:
 
 
 func play(id: String, pitch := 1.0, gain := 1.0) -> void:
+	if deaf: return
+	asked[id] = int(asked.get(id, 0)) + 1
 	if silent:
 		return
 	var now := Time.get_ticks_msec()
@@ -80,6 +85,7 @@ func play(id: String, pitch := 1.0, gain := 1.0) -> void:
 			break
 		if p.get_playback_position() > best.get_playback_position():
 			best = p
+	_fading.erase(best)
 	best.stream = s
 	best.pitch_scale = clampf(pitch, 0.2, 4.0)
 	best.volume_db = linear_to_db(gain * float(LOUDER.get(id, 1.0)))
@@ -94,8 +100,16 @@ func note(step: int, instrument := "box", gain := 0.8) -> void:
 	play("note_" + instrument, pow(2.0, semi / 12.0), gain)
 
 
+## What still rings from before dies away: for leaving a place. The press of the button itself may finish.
+func settle() -> void:
+	for p in _players:
+		var new_one := p.playing and p.get_playback_position() < 0.15 and p.stream.get_length() < 1.0
+		if p.playing and not new_one and not p in _fading: _fading.append(p)
+
+
 ## A sound that goes on for as long as it is asked for. Level 0 stops it.
 func hold(id: String, level: float, pitch := 1.0) -> void:
+	if deaf: level = 0.0
 	if silent:
 		return
 	if not _loop.has(id):
@@ -138,6 +152,8 @@ func music(id: String) -> void:
 
 ## Says a recorded line; `now` stops whatever is being said.
 func say(id: String, now := true) -> void:
+	if deaf: return
+	asked[id] = int(asked.get(id, 0)) + 1
 	if now:
 		hush()
 	_queue.append(id)
@@ -179,6 +195,11 @@ func _voice_done() -> void:
 
 
 func _process(dt: float) -> void:
+	for p: AudioStreamPlayer in _fading.duplicate():
+		p.volume_db -= dt * 110.0
+		if p.volume_db < -36.0 or not p.playing:
+			p.stop()
+			_fading.erase(p)
 	_hush = move_toward(_hush, 0.32 if speaking != "" else 1.0, dt * 2.0)
 	for i in 2:
 		var p := _music[i]

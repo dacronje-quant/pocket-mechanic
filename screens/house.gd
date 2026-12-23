@@ -254,6 +254,7 @@ func enter(i: int, which := -1) -> void:
 	if size < 0:
 		size = 0
 		while size < 2 and g & (1 << size): size += 1
+	Snd.settle()
 	Snd.play("whoosh", 1.0, 0.7)
 	now = i
 	fingers.clear()
@@ -302,6 +303,7 @@ func _talk() -> void:
 func leave() -> void:
 	if _busy: return
 	Snd.hush()
+	Snd.settle()
 	Snd.play("whoosh", 0.8, 0.6)
 	var i := now
 	if mended(i): _fill(i)
@@ -368,11 +370,12 @@ func _won() -> void:
 	_b.undo.shown = false
 	_b.bulb.shown = false
 	if fresh: _coin(_sizes[size].place())
+	var p := play
 	await wait(1.0)
-	if now != i or leaving: return
+	if play != p or leaving: return
 	Snd.say("room.gold" if fresh and size > 0 else "room.fixed")
 	await wait(1.1)
-	if now != i or leaving: return
+	if play != p or leaving: return
 	_buttons()
 
 
@@ -455,6 +458,7 @@ func run() -> void:
 	Snd.play("bigFanfare")
 	create_tween().tween_property(out, "going", 1.0, 0.8)
 	await wait(1.0)
+	if leaving: return
 	Snd.play("obj_" + str(r.what))
 	for x: float in [-1.0, 0.0, 1.0]:
 		var b := Node3D.new()
