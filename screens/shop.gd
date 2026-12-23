@@ -81,6 +81,13 @@ func begin() -> void:
 	if _next != "":
 		var b := button("play", Vector2(0.5, 1), Vector2(0, -78), _go, 140.0)
 		b.pulse = true
+	if Save.did("ep"):
+		var a := button("attic", Vector2(0, 1), Vector2(216, -80), func() -> void: Game.it.go("attic"), 116.0)
+		if _next == "" and not Save.did("attic"):      # the new key: go and look
+			a.corner = Vector2(0.5, 1)
+			a.off = Vector2(0, -78)
+			a.big = 140.0
+			a.pulse = true
 	Snd.music("shop")
 	Snd.say("shop.hello" if _next != "" and thing == null else "shop.done" if Lines.has("shop.done") and _next == "" else "shop.hello")
 	if _next != "" and thing == null and _next.ends_with("d"):

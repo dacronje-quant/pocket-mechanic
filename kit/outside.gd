@@ -98,11 +98,11 @@ func _clock(c: Array, half: float) -> void:
 			k.mat("clean:#9a6236")
 			for r in 5: k.lathe([Vector2(0, -3.0 - r * 0.8), Vector2(1.05 - absf(r - 1.6) * 0.22, -3.7 - r * 0.8), Vector2(0, -3.9 - r * 0.8)], 14, true, false), Vector3((i - 1) * 9.0, bottom, 1.0))
 		_m.append([w, "swing", 0.09, i * 0.8])
-	var bird := Puppet.new("coo", 6.4)
-	bird.position = Vector3(0, top + 11.0, 2.4)
+	var bird := Puppet.new("coo", 5.6)
+	bird.position = Vector3(0, top + 10.4, 7.0)
 	bird.visible = false
 	add_child(bird)
-	_m.append([bird, "pop", top + 9.6])
+	_m.append([bird, "pop", top + 9.0])
 	bottom -= 7.5
 	top += 18.0
 

@@ -16,7 +16,7 @@ Puzzle story for children of 4 to 10. Godot 4.7, GDScript, `gl_compatibility`. R
   `GEMINI_API_KEY` remains optional for painted art. Commit generated media instead.
 
 ## Commands
-- `godot --headless --import` after a fresh clone, then `sh tests/all.sh` (about 2 minutes)
+- `godot --headless --import` after a fresh clone, then `sh tests/all.sh` (about a minute)
 - `godot --headless --fixed-fps 60 -s tests/run.gd -- fingers 3-5`: one test, one room
 - `sh tests/look.sh out.jpg "story:r1d 5" "house:r3 1 a,+r3_3 2,0,1"`: pictures of screens (needs Xvfb)
 - `python3 tools/levels/make.py [kinds]`: makes `data/levels.json` again

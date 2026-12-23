@@ -39,7 +39,7 @@ Android: run **Build Android APK** in the Actions tab.
 | | |
 |---|---|
 | `core/` | the game itself: screens, saving, sound, buttons |
-| `screens/` | title, shop, story, doll's house, dressing up, settings |
+| `screens/` | title, shop, story, doll's house, attic, dressing up, settings |
 | `puzzles/` | one file for each kind of puzzle |
 | `data/` | the story, the rooms, the levels, the spoken lines |
 | `kit/` | the workshop everything is built from: shapes, paints, Kip, places |

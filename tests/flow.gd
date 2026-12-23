@@ -41,7 +41,12 @@ func _ready() -> void:
 	for i in 8: _check(Save.did("g%d" % (i + 1)), "no thanks for all the gears of r%d" % (i + 1))
 	_check(Save.me.treasures.size() == 16, "treasures: %d of 16" % Save.me.treasures.size())
 	print("seen: ", " ".join(seen))
-	for w: String in ["wardrobe", "settings", "title", "shop"]:
+	await g.go("attic")
+	for i in 16:
+		(g.screen as Node).call("_look", i)
+		await _settle()
+		_check(g.screen.guest != null, "nobody remembers treasure %d" % i)
+	for w: String in ["wardrobe", "settings", "title", "attic", "shop"]:
 		await g.go(w)
 		await _settle()
 		if w != "title": g.screen.back()

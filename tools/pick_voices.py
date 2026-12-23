@@ -7,6 +7,7 @@ The old game is in this repository's history (commit 5e3eba9)."""
 import json, os, re, subprocess, sys
 
 OLD, CATALOGUE = sys.argv[1], sys.argv[2]
+# shop.done was afterwards cut by hand to its first sentence (3.62 s); do that again after running this.
 # room: (what is said on the way in, what the lamp says). (id, words) keeps only those words.
 ROOMS = {
     "1-1": ("1-2.intro", ("1-2.hint.1", "Gears only turn each other when their teeth just touch.")),

@@ -40,10 +40,11 @@ ICON = {
     "star": f'<path d="{star(64, 67, 40)}" stroke-width="4" stroke-linejoin="round" stroke="{INK}"/>',
     "lever": f'<path {S} d="M58,84L80,42"/><circle cx="82" cy="38" r="13"/><rect x="34" y="82" width="58" height="13" rx="5"/>',
     "lock": f'<path {S} d="M48,60V50a16,16 0 0 1 32,0V60"/><rect x="38" y="58" width="52" height="38" rx="7"/>',
+    "attic": f'<path {S} stroke-width="9" d="M28,66L64,32L100,66"/><path fill-rule="evenodd" d="M40,64L64,42L88,64V94H40Z M64,58l5,10l11,1.500l-8,7.500l2,11l-10,-5.500l-10,5.500l2,-11l-8,-7.500l11,-1.500Z"/>',
     "skip": f'<path d="M34,40L62,64L34,88ZM64,40L92,64L64,88Z" stroke-width="6" stroke-linejoin="round" stroke="{INK}"/><rect x="90" y="40" width="8" height="48" rx="4"/>',
     "bin": f'<path d="M42,50H86L81,98H47Z"/><rect x="36" y="38" width="56" height="8" rx="4"/><rect x="55" y="30" width="18" height="8" rx="3"/>',
 }
-SET = {"play": "green", "next": "green", "lever": "green", "check": "green", "bulb": "yellow", "back": "cream", "home": "cream", "house": "cream", "undo": "cream", "again": "cream", "voice": "cream", "mute": "grey", "music": "blue", "sound": "blue", "talk": "blue", "words": "blue", "cog": "cream", "hat": "red", "key": "gold", "brush": "blue", "star": "gold", "lock": "grey", "skip": "cream", "cross": "red", "bin": "red", "gear1": "cream", "gear2": "cream", "gear3": "cream"}
+SET = {"attic": "blue", "play": "green", "next": "green", "lever": "green", "check": "green", "bulb": "yellow", "back": "cream", "home": "cream", "house": "cream", "undo": "cream", "again": "cream", "voice": "cream", "mute": "grey", "music": "blue", "sound": "blue", "talk": "blue", "words": "blue", "cog": "cream", "hat": "red", "key": "gold", "brush": "blue", "star": "gold", "lock": "grey", "skip": "cream", "cross": "red", "bin": "red", "gear1": "cream", "gear2": "cream", "gear3": "cream"}
 
 def svg(icon, face):
     a, b = FACES[face]

@@ -19,11 +19,14 @@ func _ready() -> void:
 					for r: Dictionary in Rooms.ALL:
 						if r.id == w.substr(1, 2):
 							for q: Dictionary in r.rooms.slice(0, int(w.substr(4)) if w.length() > 4 else 9): Save.me.gears[q.id] = 1
+				elif w == "treasures": Save.me.treasures = ["recipe", "photo", "ticket", "medal", "spoon", "plans", "rocket", "screwdriver", "tooth", "locket"]
 				elif w != "": Save.me.story.append(w)
 		g._busy = false
 		g.quick = true
 		await g.go(a[0])
-		if a.size() > 3:      # and into a room: "room,size,moves or solved"
+		if a[0] == "attic" and a.size() > 3: g.screen._look(int(a[3]))
+		elif a.size() > 3 and a[3] == "run": g.screen.run.call_deferred()
+		elif a.size() > 3:      # and into a room: "room,size,moves or solved"
 			var q := a[3].split(",")
 			g.screen.enter(int(q[0]), int(q[1]))
 			await get_tree().create_timer(1.8).timeout

@@ -123,6 +123,7 @@ func _beat(b: Array) -> void:
 		"gift": await _gift(b[1], b[2])
 		"feather": await _find("feather", b[1])
 		"plan": await _find("map", b[1])
+		"find": await _find(b[1], b[2])
 		"shadow": _shadow()
 		"nest":
 			var n := Place.nest_mesh()
@@ -171,7 +172,11 @@ func _on(who: String, x: float, how: String) -> void:
 			p.walk_to(to, 9.0)
 			p.face_to(how == "L")
 			Snd.play("swish", 0.8, 0.4)
-			await rest(1.0)
+			await rest(0.9)
+			for i in 40:      # nobody speaks before they are here, however slow the machine
+				if not p.walking() or Game.it.quick: break
+				await get_tree().create_timer(0.05).timeout
+				if leaving: return
 			p.face_to(x < 0.0)
 			return
 		"up":

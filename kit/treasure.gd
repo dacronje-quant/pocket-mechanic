@@ -12,6 +12,12 @@ static func _card(k: Kit, w := 0.9, h := 0.66, c := "paper") -> void:
 
 static func _make(k: Kit, what: String) -> void:
 	match what:
+		"attic-key":
+			k.mat("gold").torus(Vector3(0, 0.42, 0), 0.26, 0.075)
+			k.tube([Vector3(0, 0.18, 0), Vector3(0, -0.62, 0)], 0.075, 12, false, true)
+			k.box(Vector3(0.17, -0.52, 0), Vector3(0.28, 0.12, 0.1), 0.02)
+			k.box(Vector3(0.14, -0.32, 0), Vector3(0.22, 0.1, 0.1), 0.02)
+			k.mat("#e0503f").put(Vector3(0, 0.42, 0)).disc(0.15, -0.04, 0.04, 0.02, 20)
 		"recipe":
 			_card(k, 0.76, 0.96)
 			k.mat("#8a5a34")

@@ -145,7 +145,7 @@ static func _home(k: Kit, x: float, z: float, w: float, h: float, wall: String, 
 	k.put(Vector3.ZERO)
 
 
-static func _clocktower(k: Kit, x: float, z: float, s: float, stone: String, roof: String) -> void:
+static func _clocktower(k: Kit, x: float, z: float, s: float, stone: String, roof: String, hour := 12) -> void:
 	k.put(Vector3(x, FEET - 1.0, z), Basis.from_scale(Vector3.ONE * s))
 	k.mat(p(stone)).box(Vector3(0, 5.0, 0), Vector3(3.2, 10.0, 3.0), 0.0)
 	k.mat(p(stone, 0.08)).box(Vector3(0, 10.6, 0), Vector3(3.9, 2.9, 3.6), 0.05)
@@ -155,8 +155,9 @@ static func _clocktower(k: Kit, x: float, z: float, s: float, stone: String, roo
 	k.mat("plain:#e9b04e").box(Vector3(0, 17.4, 0), Vector3(0.14, 1.4, 0.14), 0.0)
 	k.mat("flat:#ffe9b0").put(Vector3(x, FEET - 1.0 + 10.6 * s, z + 1.8 * s), Basis.from_scale(Vector3.ONE * s)).disc(1.15, 0, 0.05, 0.0, 32)
 	k.mat("plain:#5a3a22").disc(1.32, -0.02, 0.12, 0.0, 32, 1.12)
-	k.box(Vector3(0, 0.35, 0.1), Vector3(0.12, 0.75, 0.05), 0.0)
-	k.box(Vector3(0.28, 0.0, 0.1), Vector3(0.6, 0.12, 0.05), 0.0)
+	k.box(Vector3(0, 0.4, 0.1), Vector3(0.1, 0.9, 0.05), 0.0)
+	var a := TAU * hour / 12.0
+	k.prism([Vector2(-cos(a), sin(a)) * 0.09, Vector2(cos(a), -sin(a)) * 0.09, Vector2(sin(a), cos(a)) * 0.6 + Vector2(cos(a), -sin(a)) * 0.09, Vector2(sin(a), cos(a)) * 0.6 - Vector2(cos(a), -sin(a)) * 0.09], 0.12, 0.17, 0.0)
 	k.put(Vector3.ZERO)
 
 
@@ -223,7 +224,7 @@ func _street(c: Array, feast: bool) -> void:
 	add("hills", func(k: Kit) -> void:
 		k.mat("plain:" + str(c[2]))
 		for q: Array in [[-16, 8], [0, 10], [15, 8.5]]: k.ball(Vector3(q[0], -9, -30), q[1], Vector3(1.5, 1, 0.2), 10, 32), false)
-	add("tower", _clocktower.bind(3.2, -24.0, 0.86, "#a9a2b4" if not dark else "#6d6a92", "#3f7f80"), false)
+	add("tower", _clocktower.bind(3.2, -24.0, 0.86, "#a9a2b4" if not dark else "#6d6a92", "#3f7f80", {"day": 12, "dusk": 7, "night": 9}.get(time, 4)), false)
 	add("ground", func(k: Kit) -> void: k.mat(p("#b9a184" if not dark else "#57526e")).box(Vector3(0, FEET - 0.9, -14), Vector3(70, 0.2, 34), 0.0), false)
 	add("row%s" % dark, func(k: Kit) -> void:
 		var cols := [["#d9b48a", "#9c5444"], ["#a9bfae", "#5a6f86"], ["#e0c9a0", "#7b5a7a"], ["#c99c8a", "#54706c"], ["#b7b4cc", "#8c5a48"], ["#dcc08f", "#4f7388"]]
@@ -339,7 +340,7 @@ func _hill(c: Array) -> void:
 		k.mat("plain:" + str(c[2]))
 		for q: Array in [[-17, 9], [4, 7.5], [18, 9.5]]: k.ball(Vector3(q[0], -10, -30), q[1], Vector3(1.6, 1, 0.2), 10, 32)
 		k.mat("plain:" + str(c[3])).ball(Vector3(-3, -14, -18), 11, Vector3(2.2, 1, 0.3), 10, 40), false)
-	add("tower", _clocktower.bind(12.0, -26.0, 0.6, "#4a4f80", "#333f6c"), false)
+	add("tower", _clocktower.bind(12.0, -26.0, 0.6, "#4a4f80", "#333f6c", {"day": 12, "dusk": 7, "night": 9}.get(time, 4)), false)
 	add("shapes", func(k: Kit) -> void:
 		var pts := [Vector2(-13, 11), Vector2(-10, 12.5), Vector2(-7.6, 11.4), Vector2(-5.2, 12.6), Vector2(-2.0, 11.0), Vector2(-3.0, 8.6), Vector2(3, 13), Vector2(6, 11.8), Vector2(8.5, 13.2), Vector2(7.6, 9.8), Vector2(4.2, 9.2)]
 		k.mat("flat:#fff6d8")
