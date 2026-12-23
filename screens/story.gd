@@ -1,7 +1,7 @@
 extends Stage
 ## Plays one scene of data/story.gd: card people on a wooden stage, Kip in front.
 
-const THINGS := {"clock": 3.3, "musicbox": 2.7, "train": 2.4, "radio": 2.9, "tea": 3.2, "bertie": 3.1, "orrery": 2.7, "tower": 3.4}
+const THINGS := {"clock": 4.0, "musicbox": 2.7, "train": 2.5, "radio": 3.2, "tea": 3.7, "bertie": 3.9, "orrery": 3.5, "tower": 4.2}
 var place: Node3D
 var stage: Place
 var people: Dictionary[String, Puppet] = {}
@@ -128,6 +128,7 @@ func _beat(b: Array) -> void:
 		"nest":
 			var n := Place.nest_mesh()
 			n.position = Vector3(b[1], Place.LEDGE, 0.4)
+			Plate.under(n, 3.4)
 			n.scale = Vector3.ONE * 1.25
 			add_child(n)
 
@@ -186,7 +187,9 @@ func _on(who: String, x: float, how: String) -> void:
 			p.face_to(false)
 			Snd.play("flap")
 			await rest(1.0)
-		"ledge": p.position = Vector3(x, Place.LEDGE, 0.7)
+		"ledge":
+			p.position = Vector3(x, Place.LEDGE, 0.7)
+			Plate.under(p, p.wide * 1.1)
 		"window":
 			p.position = Vector3(x, 0.15, -2.95)
 			p.scale = Vector3.ONE * 0.62
@@ -203,10 +206,11 @@ func _on(who: String, x: float, how: String) -> void:
 
 
 func _bring(what: String, x: float) -> void:
-	thing = Puppet.picture("res://art/things/%s.webp" % what, THINGS[what])
+	thing = Puppet.picture("res://art/things/%s%s.webp" % [what, "_lit" if arg.ends_with("r") else ""], THINGS[what])
 	add_child(thing)
 	_thing_t = 0.0
 	thing.position = Vector3(x, Place.LEDGE, 0.62)
+	Plate.under(thing, (thing.mesh as QuadMesh).size.x * 1.15)
 	Snd.play("clunk", 0.8)
 	Snd.play("obj_" + what, 1.0, 0.0001)
 	await rest(0.6)
@@ -266,6 +270,7 @@ func _present(n: Node3D, from: Vector3, big := 1.6) -> void:
 	add_child(n)
 	n.position = from
 	n.scale = Vector3.ONE * 0.05
+	n.rotation.y = -1.3
 	var g := Parts.glow(Color(1, 0.86, 0.5), 3.4)
 	Parts.shine(g, 0.4)
 	n.add_child(g)
@@ -273,7 +278,7 @@ func _present(n: Node3D, from: Vector3, big := 1.6) -> void:
 	var t := create_tween().set_parallel()
 	t.tween_property(n, "position", Vector3(eye.x + 0.2, eye.y + 1.0, 3.2), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(n, "scale", Vector3.ONE * big, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(n, "rotation:y", TAU, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(n, "rotation:y", 0.0, 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	await rest(1.25)
 
 

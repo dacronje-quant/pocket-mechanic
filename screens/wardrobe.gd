@@ -72,6 +72,8 @@ func _open(what: String) -> void:
 				k.mat("plain:#4d666c").disc(0.5, -0.05, 0.05, 0.02, 30)
 				k.mat("plain:#6f8a90").torus(Vector3(0, 0.12, 0.06), 0.14, 0.045)
 				k.box(Vector3(0, -0.1, 0.08), Vector3(0.4, 0.3, 0.06), 0.02), false))
+		if not have or id == "":
+			for c: GeometryInstance3D in n.get_children(): c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_things.append([n, id, have])
 		i += 1
 	for k in _tabs: _tabs[k].pulse = k == what

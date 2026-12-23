@@ -51,6 +51,10 @@ var _squash_v := 0.0
 signal arrived
 
 
+var stands := false           # a shadow under the feet
+var _under: MeshInstance3D
+
+
 func _init(is_tess := false) -> void:
 	tess = is_tess
 	if tess:
@@ -80,6 +84,7 @@ const MID := 0.92   # height of the body's middle
 
 
 func _build() -> void:
+	_under = Plate.under(self, 1.9) if stands else null
 	_rig = _child(self)
 	_shell = _child(_rig, Vector3(0, MID, 0))
 	var paint := body_paint
@@ -315,6 +320,7 @@ func _pose(dt: float) -> void:
 		match _act:
 			"hop":
 				position = _hop_from.lerp(_hop_to, u) + Vector3(0, sin(u * PI) * _hop_h, 0)
+				if _under: _under.position.y = 0.012 - sin(u * PI) * _hop_h / scale.y
 				arms = [Vector3(-0.6, 0.2 + 0.2 * sin(u * PI), 0.1), Vector3(0.6, 0.2 + 0.2 * sin(u * PI), 0.1)]
 			"cheer":
 				lift = absf(sin(u * PI * 3.0)) * 0.42
@@ -343,6 +349,7 @@ func _pose(dt: float) -> void:
 		if u >= 1.0:
 			if _act == "hop":
 				position = _hop_to
+				if _under: _under.position.y = 0.012
 				_squash_v -= 3.2
 				arrived.emit()
 			_act = ""

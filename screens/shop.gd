@@ -22,17 +22,12 @@ func begin() -> void:
 	var feast := Save.did("ep")
 	place = Place.new("shop", "room")
 	add_child(place)
-	add_child(Kit.once("shelf", func(k: Kit) -> void:
-		k.mat(RoomSet.shade("#6b4229", 0.0)).box(Vector3(1.0, 2.55, -2.95), Vector3(7.5, 4.0, 0.1), 0.0)
-		k.mat(RoomSet.shade("#8a5a38", 0.0))
-		for y: float in [0.6, 2.55, 4.5]: k.box(Vector3(1.0, y, -2.5), Vector3(7.9, 0.16, 1.0), 0.03)
-		for i in 5: k.box(Vector3(1.0 + (i - 2) * 1.9, 2.55, -2.5), Vector3(0.14, 4.0, 1.0), 0.03), false))
 	for i in 8:
 		var id: String = ORDER[i]
 		if not Save.did("@" + id): continue
-		var n := Puppet.picture("res://art/things/%s.webp" % Rooms.ALL[i].what, 1.6)
-		n.position = Vector3(1.0 + (i % 4 - 1.5) * 1.9, 2.66 if i < 4 else 0.7, -2.2)
-		if (n.mesh as QuadMesh).size.x > 1.65: n.scale = Vector3.ONE * 1.65 / (n.mesh as QuadMesh).size.x
+		var n := Puppet.picture("res://art/things/%s_lit.webp" % Rooms.ALL[i].what, 1.62)
+		n.position = Vector3(1.0 + (i % 4 - 1.5) * 1.9, 2.66 if i < 4 else 0.7, -2.0)
+		if (n.mesh as QuadMesh).size.x > 1.6: n.scale = Vector3.ONE * 1.6 / (n.mesh as QuadMesh).size.x
 		add_child(n)
 		_shelf.append([id, n])
 	nana = Puppet.new("nana")
@@ -57,10 +52,12 @@ func begin() -> void:
 	cat = Puppet.new("pudding")
 	cat.position = Vector3(6.3, Place.LEDGE, 0.5)
 	add_child(cat)
+	Plate.under(cat, cat.wide * 1.1)
 	if Save.did("@r2"):
 		mouse = Puppet.new("whisker")
 		mouse.position = Vector3(4.7, Place.LEDGE, 1.2)
 		add_child(mouse)
+		Plate.under(mouse, mouse.wide * 1.1)
 	if feast:
 		mag = Puppet.new("magnus", 1.9)
 		mag.position = Vector3(-8.0, 0.4, -2.85)
@@ -68,9 +65,10 @@ func begin() -> void:
 	# what is on the counter: only once somebody has brought it
 	if job != "" and Save.did(job + "d") and _next == "@" + job:
 		var what: String = Rooms.ALL[ORDER.find(job)].what
-		thing = Puppet.picture("res://art/things/%s.webp" % what, 3.0)
+		thing = Puppet.picture("res://art/things/%s.webp" % what, 3.4)
 		thing.position = Vector3(1.6, Place.LEDGE, 0.6)
 		add_child(thing)
+		Plate.under(thing, (thing.mesh as QuadMesh).size.x * 1.15)
 	_marks = Tally.new()
 	_marks.shop = self
 	ui.add_child(_marks)

@@ -7,12 +7,14 @@ const PAINTS := {"copper": "copper", "red": "#cf4a3c", "blue": "#3f7fc0", "gold"
 
 static func kip() -> Kip:
 	var k := Kip.new()
+	k.stands = true
 	dress(k)
 	return k
 
 
 static func tess() -> Kip:
 	var k := Kip.new(true)
+	k.stands = true
 	dress(k)
 	return k
 

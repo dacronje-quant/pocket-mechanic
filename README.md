@@ -33,6 +33,19 @@ The web game is in `docs/play/`, which GitHub Pages publishes. Make it again aft
 godot --headless --export-release Web docs/play/index.html
 ```
 
+The pictures of the town, the rooms and the machines are made by scripts (`pip install bpy pillow`; about half an hour for all
+of them). One scene or machine, small and quick, to look at:
+
+```bash
+python tools/scenes/scenes.py street-day street.png 40 12
+```
+
+```bash
+python tools/scenes/machines.py tea lit tea.png 500 12
+```
+
+`sh tools/scenes/all.sh folder` makes every one of them at full size and puts them into the game.
+
 Android: run **Build Android APK** in the Actions tab.
 
 ## Where things are
@@ -44,6 +57,7 @@ Android: run **Build Android APK** in the Actions tab.
 | `data/` | the story, the rooms, the levels, the spoken lines |
 | `kit/` | the workshop everything is built from: shapes, paints, Kip, places |
 | `tools/` | level makers and picture makers (Python) |
+| `tools/scenes/` | the model town, its rooms and its machines (Blender, from Python) |
 | `docs/DESIGN.md` | how the game is meant to feel |
 
 The first version, made with Phaser, is kept in the history of `main`, at commit `5e3eba9`.

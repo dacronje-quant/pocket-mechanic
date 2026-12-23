@@ -32,6 +32,7 @@ func begin() -> void:
 	kip.do("wave", 1.8)
 	var c := Puppet.new("pudding", 2.2)
 	c.position = Vector3(5.6, Place.LEDGE, 0.5)
+	Plate.under(c, c.wide * 1.1)
 	add_child(c)
 	for i in 3:
 		var k := Kip.new()

@@ -20,8 +20,8 @@ func begin() -> void:
 	add_child(k)
 	button("back", Vector2(0, 0), Vector2(66, 66), back, 88.0)
 	for i in 3:
-		_b.append(button(ROWS[i][0], Vector2(0.5, 0.5), Vector2(-250, -190 + i * 108), _step.bind(ROWS[i][1]), 92.0))
-	_words = button("words", Vector2(0.5, 0.5), Vector2(-250, 134), func() -> void:
+		_b.append(button(ROWS[i][0], Vector2(0.5, 0.5), Vector2(-250, -206 + i * 101), _step.bind(ROWS[i][1]), 92.0))
+	_words = button("words", Vector2(0.5, 0.5), Vector2(-250, 100), func() -> void:
 		Save.settings.words = not Save.settings.words
 		Save.write(), 92.0)
 	_bars = Bars.new()
@@ -51,10 +51,10 @@ func down(_f: Puzzle.Finger, p: Vector2) -> void:
 	var mid := get_viewport().get_visible_rect().size * 0.5
 	for i in 3:
 		for q in 5:
-			if p.distance_to(mid + Vector2(-140 + q * 92, -190 + i * 108)) < 48.0:
+			if p.distance_to(mid + Vector2(-140 + q * 92, -206 + i * 101)) < 48.0:
 				_set_to(ROWS[i][1], q / 4.0)
 				return
-	if Rect2(mid + Vector2(-190, 90), Vector2(420, 90)).has_point(p):
+	if Rect2(mid + Vector2(-190, 56), Vector2(420, 90)).has_point(p):
 		Save.settings.words = not Save.settings.words
 		Save.write()
 		Snd.play("click")
@@ -74,7 +74,7 @@ class Bars:
 		for i in 3:
 			var v := float(Save.settings[ROWS[i][1]])
 			for q in 5:
-				var p := mid + Vector2(-140 + q * 92, -190 + i * 108)
+				var p := mid + Vector2(-140 + q * 92, -206 + i * 101)
 				var on := v >= q / 4.0 - 0.01 and (q > 0 or v < 0.01)
 				if q == 0:
 					draw_circle(p, 26, dark, true, -1, true)
@@ -96,6 +96,6 @@ class Bars:
 		sb2.border_color = dark
 		sb2.set_border_width_all(6)
 		sb2.set_corner_radius_all(32)
-		draw_style_box(sb2, Rect2(mid + Vector2(-166, 102), Vector2(130, 64)))
-		draw_circle(mid + Vector2(-68 if w else -134, 134), 24, Color("#fff3d6"), true, -1, true)
-		draw_arc(mid + Vector2(-68 if w else -134, 134), 24, 0, TAU, 32, dark, 5, true)
+		draw_style_box(sb2, Rect2(mid + Vector2(-166, 68), Vector2(130, 64)))
+		draw_circle(mid + Vector2(-68 if w else -134, 100), 24, Color("#fff3d6"), true, -1, true)
+		draw_arc(mid + Vector2(-68 if w else -134, 100), 24, 0, TAU, 32, dark, 5, true)

@@ -3,7 +3,21 @@ extends RefCounted
 ## Small lost things, found inside the machines and given back.
 
 static func make(what: String) -> MeshInstance3D:
-	return Kit.once("tr" + what, _make.bind(what))
+	var m := Kit.once("tr" + what, _make.bind(what))
+	if what == "photo":       # Rosa, just as she looks in the story
+		var t := StandardMaterial3D.new()
+		t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		t.albedo_texture = load("res://art/pics/locket1.webp")
+		t.uv1_scale = Vector3(0.66, 0.98, 1)
+		t.uv1_offset = Vector3(0.17, 0.0, 0)
+		var q := QuadMesh.new()
+		q.size = Vector2(0.7, 0.68)
+		var n := MeshInstance3D.new()
+		n.mesh = q
+		n.material_override = t
+		n.position = Vector3(0, 0.08, 0.045)
+		m.add_child(n)
+	return m
 
 
 static func _card(k: Kit, w := 0.9, h := 0.66, c := "paper") -> void:
@@ -29,11 +43,6 @@ static func _make(k: Kit, what: String) -> void:
 			for q: Vector2 in [Vector2(.12, .12), Vector2(-.12, .12), Vector2(.12, -.12), Vector2(-.12, -.12)]: k.put(Vector3(q.x, q.y, 0.07)).disc(0.055, 0, 0.03, 0.0, 10)
 		"photo":
 			_card(k, 0.86, 1.0, "cream")
-			k.mat("#7fb7c9").box(Vector3(0, 0.08, 0.03), Vector3(0.68, 0.66, 0.02), 0.0)
-			k.mat("#8a5a3c").put(Vector3(-0.13, 0.1, 0.05)).disc(0.13, 0, 0.03, 0.0, 16)
-			k.put(Vector3(0.15, 0.0, 0.05)).disc(0.1, 0, 0.03, 0.0, 16)
-			k.mat("#b8477a").put(Vector3(-0.13, -0.16, 0.05)).disc(0.17, 0, 0.02, 0.0, 16)
-			k.mat("#e8b04a").put(Vector3(0.15, -0.18, 0.05)).disc(0.13, 0, 0.02, 0.0, 16)
 		"ribbon":
 			k.mat("#e2496a")
 			for s: float in [-1.0, 1.0]:

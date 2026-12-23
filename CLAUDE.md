@@ -20,11 +20,16 @@ Puzzle story for children of 4 to 10. Godot 4.7, GDScript, `gl_compatibility`. R
 - `godot --headless --fixed-fps 60 -s tests/run.gd -- fingers 3-5`: one test, one room
 - `sh tests/look.sh out.jpg "story:r1d 5" "house:r3 1 a,+r3_3 2,0,1"`: pictures of screens (needs Xvfb)
 - `python3 tools/levels/make.py [kinds]`: makes `data/levels.json` again
+- `sh tools/scenes/all.sh <folder>`: every picture of the town, rooms and machines again (Blender: `pip install bpy pillow`; what the folder
+  already holds is kept, so delete the ones you changed). `scenes.py street-day out.png 40 12` and `machines.py tea lit out.png 500 12` make one, quickly
 - `godot --headless --export-release Web docs/play/index.html`, then `node tests/web/play.js <folder>`
 
 ## How it fits together
 - `core/main.gd` (`Game.it.go("shop")`) changes screens; each extends `core/stage.gd`.
 - `data/story.gd` holds the order of the story and every scene as a list of beats.
+- Backgrounds and machines are pictures of models in `tools/scenes`, laid over simple shapes with `kit/plate.gd` (seen from (0, 0, 16.8), 30°).
+  `kit/place.gd` sets up the story places, `kit/room_set.gd` the rooms, `kit/outside.gd` the whole machines (measures in `data/machines.json`).
+  The measures in `tools/scenes` and in Godot are the same: change both together.
 - A puzzle extends `puzzles/puzzle.gd` and gives `build`, `solved_now`, `save_state`, `load_state`
   and `hint` ({from, to or line, run}). `hint` must lead to the end from any state: the lamp, the glove,
   and all tests rely on it.

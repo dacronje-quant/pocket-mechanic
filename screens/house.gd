@@ -1,7 +1,7 @@
 class_name House
 extends Stage
-## Inside a broken treasure. From afar it is a doll's house of rooms, dark where something is
-## still broken; a touch on a room flies in, and there the puzzle is played. When every room
+## Inside a broken treasure. From afar one sees the treasure itself with a window for every room, dark
+## where something is still broken; a touch on a room flies in, and there the puzzle is played. When every room
 ## runs, the great lever starts the whole machine.
 
 var r: Dictionary
@@ -72,21 +72,29 @@ func begin() -> void:
 	_afar(true)
 
 
-## A plain table top and a plain wall behind the whole machine.
+## A quiet wall and a table. The clock hangs on the wall.
+const TINTS := {"clock": "#fff0dc", "radio": "#b9b2dc", "orrery": "#8f9de0", "bertie": "#ffd9c0", "tower": "#c9c4f0", "musicbox": "#ffd2d8", "train": "#d6ecff", "tea": "#fff4e0"}
+
 func _ground() -> void:
-	var dark := {"orrery": "#26305c", "radio": "#4a5668", "bertie": "#6a4a58", "tower": "#5b5f8a"}
-	var wall: String = dark.get(r.what, "#4c6d6c")
-	var m := Kit.once("houseground" + wall, func(k: Kit) -> void:
-		k.mat(RoomSet.shade(wall, 0.0)).box(Vector3(0, 20, -16), Vector3(320, 160, 1), 0.0)
-		k.mat(RoomSet.shade("#5a3a28", 0.0)).box(Vector3(0, -0.5, 10), Vector3(320, 1, 60), 0.0)
-		k.mat(RoomSet.shade("#5a3a28", -0.12))
-		for i in 6: k.box(Vector3(0, 0.01, -12 + i * 8), Vector3(320, 0.02, 0.3), 0.0), false)
-	m.position.y = out.bottom
-	add_child(m)
-	var h := out.top - out.bottom + 5.0
-	var w := 92.0 if r.what in ["tea", "bertie", "train", "musicbox"] else 72.0
-	if r.what == "tower": w = 60.0
-	_far = Vector3(0, (out.top + out.bottom) * 0.5 - 1.5, maxf(h / 9.0, w / 16.0) * 16.8)
+	_far = out.far
+	var low: float = out.box[2]
+	var seen := _far.z / 16.8 * 9.0
+	var high := seen * 1.3
+	var wide := high * 24.0 / 11.0
+	# the table begins 82 hundredths down the picture
+	var mid := low + 0.075 * seen + 0.32 * high if r.what != "clock" else _far.y - 0.05 * seen
+	var p := Plate.new("stand", [[-400, -250, 400, 250, -7.0]], [], -9)
+	p.put("eye", _far).put("frame", Vector4(_far.x, mid, wide, high)).put("tint", Color(TINTS[r.what] as String))
+	add_child(p)
+	if r.what != "clock":
+		var s := Plate.pool((float(out.box[1]) - float(out.box[0])) * 1.12, seen * 0.13, 0.75)
+		s.position = Vector3((float(out.box[0]) + float(out.box[1])) * 0.5, low + seen * 0.025, -6.5)
+		add_child(s)
+	# behind the windows of rooms that are not shown it is dark
+	for q in spot:
+		var d := Kit.once("darkroom", func(k: Kit) -> void: k.mat("flat:#1a1426").box(Vector3(0, 0.4, 0), Vector3(17.4, 9.0, 0.02), 0.0), false)
+		d.position = Vector3(q.x, q.y, -4.6)
+		out.add_child(d)
 
 
 func _fill(i: int) -> void:
@@ -134,14 +142,17 @@ func _afar(at_once := false) -> void:
 	play = null
 	hand.stop()
 	Snd.quiet_loops()
-	for s in sets: s.visible = true
+	for s in sets:
+		s.visible = true
+		s.near = false
+	create_tween().tween_property(out, "fade", 1.0, 0.45)
 	for i in puzzles.size():
 		if puzzles[i]: puzzles[i].visible = true
 	eye = _far
 	pace = 3.2
 	if at_once: cam.position = eye
 	var n := next_room()
-	kip.position = _stand(maxi(n, 0)) + Vector3(0, 0, 1.7)
+	kip.position = _stand(maxi(n, 0))
 	kip.mood = "calm"
 	if tess: tess.position = kip.position + Vector3(1.6, 0, 0.1)
 	_buttons()
@@ -193,8 +204,8 @@ func down(f: Puzzle.Finger, p: Vector2) -> void:
 	if now < 0:
 		if _running: return
 		for i in spot.size():
-			var a := cam.unproject_position(Vector3(spot[i].x - 9, spot[i].y + 4.8, 2.0))
-			var b := cam.unproject_position(Vector3(spot[i].x + 9, spot[i].y - 4.4, 2.0))
+			var a := cam.unproject_position(Vector3(spot[i].x - 8, spot[i].y + 4.6, 2.0))
+			var b := cam.unproject_position(Vector3(spot[i].x + 8, spot[i].y - 3.6, 2.0))
 			if Rect2(a, b - a).has_point(p):
 				if locked(i): Snd.play("nuhUh")
 				else: enter(i)
@@ -266,12 +277,15 @@ func enter(i: int, which := -1) -> void:
 	if tess: tess.position = Vector3(spot[i].x + 6.7, spot[i].y - 2.62, 1.2)
 	if tess: tess.face = -0.4
 	_buttons()
+	create_tween().tween_property(out, "fade", 0.0, 0.3).set_delay(0.0 if Game.it.quick else 0.42)
+	for q in sets.size():
+		if q != i:
+			sets[q].visible = false
+			if puzzles[q]: puzzles[q].visible = false
+	s.near = true
 	await wait(0.9)
 	_busy = false
 	if leaving or now != i: return
-	for q in sets.size():
-		sets[q].visible = q == i
-		if puzzles[q] and q != i: puzzles[q].visible = false
 	_talk()
 	if g == 0 and size == 0:
 		await wait(0.5)
@@ -418,7 +432,7 @@ func run() -> void:
 	await wait(0.6)
 	for i in sets.size():
 		pace = 5.0
-		eye = Vector3(spot[i].x, spot[i].y + 0.3, 21.0)
+		eye = Vector3(spot[i].x, spot[i].y + 0.3, 26.0)
 		create_tween().tween_property(pulse, "position", Vector3(spot[i].x, spot[i].y + 1.0, 2.4), 0.6).set_trans(Tween.TRANS_SINE)
 		await wait(0.55)
 		Snd.note(i * 2, "bell")

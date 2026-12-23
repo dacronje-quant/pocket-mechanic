@@ -15,8 +15,14 @@ Doorbell and story → the machine opens like a doll's house → room by room �
 through every room you mended in one long shot → the owner's joy, a lost treasure given back, a gift for Kip.
 
 ## Pictures
-- **Calm behind, clear in front.** Rooms and streets are built in Godot from flat, soft colours. Only things you can touch
-  have an ink outline and shine.
+- **One world, one workshop.** Streets, rooms and machines are models, built and photographed in Blender by the scripts in
+  `tools/scenes`. The broken clock on the counter, the clock whose windows you climb into, the mended clock on the shelf and
+  the walls inside it are one and the same model, so nothing ever looks different from what it was a moment ago.
+- **A toy theatre.** Each picture is laid over simple shapes in Godot from the spot where it was taken (`kit/plate.gd`), near and
+  far apart, so there is depth when the eye moves. What lives is moved in Godot: clouds, rain, lamps, dust in the light, the
+  big wheel, the hands of the clock, the lid of the tea machine, the wheels of the train.
+- **Calm behind, clear in front.** Every room tells whose inside it is at its edges and stays quiet in the middle, behind the
+  board. Only things you can touch have an ink outline and shine.
 - **Kip and Tess are toys**, built and moved in Godot. **The townsfolk are paintings** cut out of paper: they breathe, sway,
   look about and nod while they speak, so the two never look like the same kind of thing.
 - One big green button is always the way on.
