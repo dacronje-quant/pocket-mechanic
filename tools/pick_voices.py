@@ -3,7 +3,7 @@ that still fit, and writes audio/voice/*.ogg and data/lines.json.
 
     python3 tools/pick_voices.py <folder of the old web game> <its lines.json>
 
-The old game is in this repository's history (tag web-original)."""
+The old game is in this repository's history (commit 5e3eba9)."""
 import json, os, re, subprocess, sys
 
 OLD, CATALOGUE = sys.argv[1], sys.argv[2]

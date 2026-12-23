@@ -46,5 +46,5 @@ Android: run **Build Android APK** in the Actions tab.
 | `tools/` | level makers and picture makers (Python) |
 | `docs/DESIGN.md` | how the game is meant to feel |
 
-The first version, made with Phaser, is kept under the tag `web-original`.
+The first version, made with Phaser, is kept in the history of `main`, at commit `5e3eba9`.
 The lettering is Fredoka, under the SIL Open Font License (`art/Fredoka-OFL.txt`).
