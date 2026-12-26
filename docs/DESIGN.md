@@ -30,4 +30,5 @@ through every room you mended in one long shot → the owner's joy, a lost treas
 ## How puzzles get harder
 Each kind is met small. The middle and big ones add one idea (a switch that turns by itself, a colour that must be mixed),
 never just more pieces. No machine asks the same thing twice unless there is something new in it. For most sizes there are three
-puzzles: whoever comes back to a finished one gets the next. What Nana says, the name of the room and the board must fit together. Levels are made backwards from their solution or checked by a solver, and sorted by the moves they need.
+puzzles: whoever comes back to a finished one gets the next. Dots beside each size show how many
+of them are done, the yellow button after a puzzle brings another like it, and a mended window keeps its play button while something new waits. What Nana says, the name of the room and the board must fit together. Levels are made backwards from their solution or checked by a solver, and sorted by the moves they need.

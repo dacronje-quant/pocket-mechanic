@@ -40,6 +40,22 @@ func _ready() -> void:
 	_check(Save.gear_count() == 123, "golden gears: %d of 123" % Save.gear_count())
 	for i in 8: _check(Save.did("g%d" % (i + 1)), "no thanks for all the gears of r%d" % (i + 1))
 	_check(Save.me.treasures.size() == 16, "treasures: %d of 16" % Save.me.treasures.size())
+	# the puzzles behind the golden gears: from the window, and with the button after each puzzle
+	await g.go("house:r3")
+	await _settle()
+	(g.screen as House)._doors[0].pressed.emit()
+	await _settle()
+	for size in 3:
+		var n: int = Rooms.levels("3-1")[size].size()
+		for turn in range(1, n):
+			_check(str(g.screen.play.lv.sol) == str(Rooms.level("3-1", size, turn).sol), "not a new puzzle: size %d after %d" % [size, turn])
+			await _solve()
+			if turn + 1 < n: await _press("another")
+		await _press("next")
+		_check((g.screen as House)._doors[0].shown == (size < 2), "the window's button after size %d" % size)
+		if size < 2:
+			(g.screen as House)._doors[0].pressed.emit()
+			await _settle()
 	print("seen: ", " ".join(seen))
 	await g.go("attic")
 	for i in 16:

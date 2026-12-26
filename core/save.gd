@@ -68,15 +68,16 @@ func gears(room: String) -> int:
 
 func win(room: String, size: int) -> bool:
 	var had := gears(room)
+	var n := turn(room, size)
 	me.gears[room] = had | (1 << size)
-	me.turns["%s/%d" % [room, size]] = turn(room, size) + 1
+	me.turns["%s/%d" % [room, size]] = n + 1
 	write()
 	return had & (1 << size) == 0
 
 
 ## How often a puzzle of this size was finished here: whoever comes again gets another one.
 func turn(room: String, size: int) -> int:
-	var v: Variant = me.turns.get("%s/%d" % [room, size], 0)
+	var v: Variant = me.turns.get("%s/%d" % [room, size], gears(room) >> size & 1)
 	return int(v) if v is float or v is int else 0
 
 

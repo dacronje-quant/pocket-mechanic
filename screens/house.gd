@@ -65,6 +65,8 @@ func begin() -> void:
 		_sizes.append(button("gear%d" % (i + 1), Vector2(1, 0), Vector2(-66, 66 + i * 100), _resize.bind(i), 92.0))
 	_b.next = button("next", Vector2(0.5, 1), Vector2(80, -84), _onward, 136.0)
 	_b.more = button("gear2", Vector2(0.5, 1), Vector2(-80, -84), _bigger, 112.0)
+	_b.another = button("another", Vector2(0.5, 1), Vector2(-80, -84), _another, 112.0)
+	_b.another.dots_at = -PI / 2
 	_b.lever = button("lever", Vector2(0.5, 1), Vector2(0, -92), run, 160.0)
 	_b.lever.pulse = true
 	for i in count: _doors.append(button("play", Vector2.ZERO, Vector2.ZERO, enter.bind(i), 84.0))
@@ -171,12 +173,7 @@ func _buttons() -> void:
 	_b.undo.shown = not far and not won
 	_b.bulb.shown = not far and not won
 	_b.home.icon = "home" if far else "house"
-	_b.next.shown = not far and won
-	_b.next.pulse = won and size_won_first
-	_b.more.shown = not far and won
-	_b.more.icon = "gear%d_now" % mini(size + 2, 3)
-	_b.more.pulse = won and not size_won_first
-	_b.more.corner = Vector2(0.5, 1)
+	_won_row(won and not far)
 	_b.lever.shown = far and all_mended() and not _running
 	_b.home.shown = not _running
 	for i in 3:
@@ -185,11 +182,49 @@ func _buttons() -> void:
 			var g := Save.gears(r.rooms[now].id)
 			_sizes[i].icon = "gear%d%s" % [i + 1, "_now" if i == size else ("_won" if g & (1 << i) else "")]
 			_sizes[i].badge = "gold" if g & (1 << i) else ""
+			_sizes[i].dots = _dots(now, i)
 	for i in _doors.size():
-		_doors[i].shown = far and not mended(i) and not locked(i) and not _running
+		_doors[i].shown = far and not locked(i) and not _running and (not mended(i) or _left(i))
 		_doors[i].pulse = i == next_room()
 		_doors[i].icon = "play" if i == next_room() else "play_soft"
-		_doors[i].big = 112.0 if i == next_room() else 78.0
+		_doors[i].big = 112.0 if i == next_room() else 54.0 if mended(i) else 78.0
+
+
+## Puzzles done and puzzles there are, of one size in a room.
+func _dots(i: int, s: int) -> Vector2i:
+	var id: String = r.rooms[i].id
+	var n: int = Rooms.levels(id)[s].size()
+	return Vector2i(mini(Save.turn(id, s), n), n) if n > 1 else Vector2i.ZERO
+
+
+## Is there a puzzle in this room that was never done?
+func _left(i: int) -> bool:
+	if Save.gears(r.rooms[i].id) != 7: return true
+	for s in 3:
+		if _dots(i, s).x < _dots(i, s).y: return true
+	return false
+
+
+## After a puzzle: another like it, a bigger one, or on. What brings something new beats like a heart.
+func _won_row(yes: bool) -> void:
+	var dots := _dots(now, size) if yes else Vector2i.ZERO
+	var row: Array[Btn] = [_b.next]
+	_b.next.shown = yes
+	_b.more.shown = yes and size < 2
+	_b.another.shown = yes and dots.y > 1
+	if not yes: return
+	_b.more.icon = "gear%d_now" % (size + 2)
+	_b.another.dots = dots
+	var bigger := size < 2 and not Save.gears(r.rooms[now].id) & (1 << (size + 1))
+	_b.more.pulse = bigger and not size_won_first
+	_b.another.pulse = not size_won_first and not bigger and dots.x < dots.y
+	_b.next.pulse = not _b.more.pulse and not _b.another.pulse
+	if _b.more.shown: row.push_front(_b.more)
+	if _b.another.shown: row.push_front(_b.another)
+	var x := -(row.size() - 1) * 75.0
+	for b in row:
+		b.off.x = x
+		x += 150.0
 
 
 func back() -> void:
@@ -254,6 +289,9 @@ func enter(i: int, which := -1) -> void:
 	if size < 0:
 		size = 0
 		while size < 2 and g & (1 << size): size += 1
+		if g == 7:      # every gear is here: where is a puzzle that was never done?
+			for q: int in [2, 1, 0]:
+				if _dots(i, q).x < _dots(i, q).y: size = q
 	Snd.settle()
 	Snd.play("whoosh", 1.0, 0.7)
 	now = i
@@ -401,10 +439,13 @@ func _coin(to: Vector2) -> void:
 		Snd.play("coin"))
 
 
-## A bigger puzzle, or after the biggest another of that size.
 func _bigger() -> void:
 	if size < 2: _resize(size + 1)
-	elif not _busy:
+
+
+## The next puzzle of the same size.
+func _another() -> void:
+	if not _busy:
 		Snd.hush()
 		play = null
 		enter(now, size)
@@ -483,7 +524,8 @@ func _process(dt: float) -> void:
 	_t += dt
 	_idle += dt
 	for i in _doors.size():
-		_doors[i].off = cam.unproject_position(Vector3(spot[i].x, spot[i].y + 0.6, 2.0))
+		var by := Vector2(6.6, 2.7) if mended(i) else Vector2(0.0, 0.6)      # out of the way of what is mended
+		_doors[i].off = cam.unproject_position(Vector3(spot[i].x + by.x, spot[i].y + by.y, 2.0))
 	_b.bulb.pulse = now >= 0 and play != null and not play.done and _idle > 22.0
 	if now >= 0 and play and not play.done:
 		_b.undo.shown = not play.history.is_empty()

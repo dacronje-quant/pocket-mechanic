@@ -25,6 +25,7 @@ ICON = {
     "bulb": '<path d="M64,28a25,25 0 0 1 14,46v8H50v-8a25,25 0 0 1 14,-46Z"/><rect x="51" y="85" width="26" height="6" rx="3"/><rect x="55" y="94" width="18" height="6" rx="3"/>',
     "undo": f'<path {S} d="M42,50H76a18,18 0 0 1 0,38H52M56,34L40,50L56,66"/>',
     "again": f'<path {S} d="M90,64a26,26 0 1 1 -8,-19M86,28v20h-20"/>',
+    "another": f'<rect x="32" y="32" width="50" height="44" rx="8" fill="none" stroke="{INK}" stroke-width="8"/><rect x="46" y="46" width="54" height="48" rx="8"/><path d="M73,57V83M60,70H86" stroke="#fff3d6" stroke-width="9" stroke-linecap="round"/>',
     "voice": f'<path d="M34,54h14l18,-16v52l-18,-16h-14Z" stroke-width="5" stroke-linejoin="round" stroke="{INK}"/><path {S} stroke-width="8" d="M78,52a16,16 0 0 1 0,24M88,42a30,30 0 0 1 0,44"/>',
     "mute": f'<path d="M34,54h14l18,-16v52l-18,-16h-14Z" stroke-width="5" stroke-linejoin="round" stroke="{INK}"/><path {S} stroke-width="8" d="M78,54l18,20M96,54l-18,20"/>',
     "music": f'<path {S} stroke-width="8" d="M52,84V42L88,34V76"/><ellipse cx="44" cy="84" rx="12" ry="9"/><ellipse cx="80" cy="76" rx="12" ry="9"/>',
@@ -44,7 +45,7 @@ ICON = {
     "skip": f'<path d="M34,40L62,64L34,88ZM64,40L92,64L64,88Z" stroke-width="6" stroke-linejoin="round" stroke="{INK}"/><rect x="90" y="40" width="8" height="48" rx="4"/>',
     "bin": f'<path d="M42,50H86L81,98H47Z"/><rect x="36" y="38" width="56" height="8" rx="4"/><rect x="55" y="30" width="18" height="8" rx="3"/>',
 }
-SET = {"attic": "blue", "play": "green", "next": "green", "lever": "green", "check": "green", "bulb": "yellow", "back": "cream", "home": "cream", "house": "cream", "undo": "cream", "again": "cream", "voice": "cream", "mute": "grey", "music": "blue", "sound": "blue", "talk": "blue", "words": "blue", "cog": "cream", "hat": "red", "key": "gold", "brush": "blue", "star": "gold", "lock": "grey", "skip": "cream", "cross": "red", "bin": "red", "gear1": "cream", "gear2": "cream", "gear3": "cream"}
+SET = {"attic": "blue", "play": "green", "next": "green", "lever": "green", "check": "green", "bulb": "yellow", "back": "cream", "home": "cream", "house": "cream", "undo": "cream", "again": "cream", "another": "yellow", "voice": "cream", "mute": "grey", "music": "blue", "sound": "blue", "talk": "blue", "words": "blue", "cog": "cream", "hat": "red", "key": "gold", "brush": "blue", "star": "gold", "lock": "grey", "skip": "cream", "cross": "red", "bin": "red", "gear1": "cream", "gear2": "cream", "gear3": "cream"}
 
 def svg(icon, face):
     a, b = FACES[face]

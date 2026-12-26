@@ -11,6 +11,8 @@ var pulse := false
 var held := false
 var shown := true
 var badge := ""                   # a small sign on its shoulder
+var dots := Vector2i.ZERO         # so many done of so many: a row of dots along its edge
+var dots_at := PI                 # on which side: PI is the left, -PI / 2 the top
 var _s := 0.0
 var _t := randf() * 5.0
 static var _tex: Dictionary[String, Texture2D] = {}
@@ -70,6 +72,11 @@ func _draw() -> void:
 		var k := fmod(_t * 0.8, 1.0)
 		draw_arc(p, w * (0.5 + 0.28 * k), 0, TAU, 48, Color(1, 0.95, 0.7, 0.8 * (1.0 - k)), 7.0, true)
 	draw_texture_rect(art(icon), Rect2(p - Vector2(w, w) * 0.5, Vector2(w, w)), false)
+	for i in dots.y:
+		var a := dots_at + (i - (dots.y - 1) * 0.5) * 0.44 * (-1.0 if dots_at > PI * 0.5 else 1.0)
+		var q := p + Vector2.from_angle(a) * (w * 0.5 + 9.0 * u)
+		draw_circle(q, 10.0 * u, Color("#2b1a12"), true, -1.0, true)
+		draw_circle(q, 6.5 * u, Color("#ffcf4a") if i < dots.x else Color("#8b8590"), true, -1.0, true)
 	if badge != "":
 		var b := w * 0.46
 		draw_texture_rect(art(badge), Rect2(p + Vector2(w * 0.2, -w * 0.58), Vector2(b, b)), false)
