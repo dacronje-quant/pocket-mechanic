@@ -1,7 +1,7 @@
 extends Puzzle
 ## Shaped wheels turn under rods, and the rods lift whatever stands on them. The card above each rod shows one
-## whole turn of the dance it wants. Every wheel wears a small card of the dance it makes, with a gold dot for each
-## bump, and draws its own line over the wanted one as soon as it is held under a rod. lv: {rods: [{cam, turn}],
+## whole turn of the dance it wants. A wheel has a gold dot on each bump, one for each
+## hill on the card, and draws its own line over the wanted one as soon as it is held under a rod. lv: {rods: [{cam, turn}],
 ## tray: [cam...], skin: "stage" or "cups", spin: true when a tap may turn a wheel by a quarter}
 
 const CAMS := ["round", "egg", "bean", "clover", "snail", "square"]
@@ -130,20 +130,11 @@ func build() -> void:
 	var list: Array[Piece] = []
 	for c: Array in lv.tray:
 		var holder := wheel(int(c[0]))
-		var p := add_piece(holder, int(c[0]), 1.15, 0.5)
+		var p := add_piece(holder, int(c[0]), 1.05, 0.56)
 		p.spin_free = true
-		var tag := Kit.once("camtag", func(k: Kit) -> void:
-			k.mat("gold").box(Vector3(0, 0, -0.06), Vector3(1.62, 0.86, 0.06), 0.05)
-			k.mat("plain:#1f1a26").box(Vector3(0, 0, -0.02), Vector3(1.5, 0.74, 0.06), 0.03))
-		tag.position = Vector3(0, -1.36, 2.2)
-		tag.scale = Vector3.ONE * 1.45
-		tag.add_child(line(p.kind, p.kind, 0, 1.26, 0.44, 0.06, "#d9c9ab", true))
-		tag.get_child(-1).position.z = 0.05
-		p.add_child(tag)
-		p.set_meta("tag", tag)
 		p.set_meta("turn", int(c[1]))
 		list.append(p)
-	lay_out(list, 1.0)      # each stands on its card
+	lay_out(list, 0.72)
 
 
 ## Who stands on the rods.
@@ -320,8 +311,6 @@ func tick(dt: float) -> void:
 		_draw(i, there)
 		_turns[i].visible = p != null and not _right(i) and p.kind == int(lv.rods[i].cam) and not done
 		_turns[i].rotation.z = -0.3 * maxf(0.0, sin(t * 4.0))
-	for p in pieces:
-		(p.get_meta("tag") as Node3D).visible = p.slot == null and not done
 	if not done:
 		for p in pieces:
 			if p.slot == null:
@@ -330,7 +319,7 @@ func tick(dt: float) -> void:
 
 func _draw(i: int, p: Piece) -> void:
 	var cam := int(lv.rods[i].cam)
-	# another wheel altogether shows the picture from its own card
+	# another wheel altogether shows its own hills whole
 	var ahead := posmod(int(p.get_meta("turn")) - int(lv.rods[i].turn), 4) if p and p.kind == cam else 0
 	var key := "%d %d" % [p.kind, ahead] if p else ""
 	if key == _keys[i]: return
