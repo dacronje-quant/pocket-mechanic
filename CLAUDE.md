@@ -34,7 +34,7 @@ Puzzle story for children of 4 to 10. Godot 4.7, GDScript, `gl_compatibility`. R
   The measures in `tools/scenes` and in Godot are the same: change both together.
 - A puzzle extends `puzzles/puzzle.gd` and gives `build`, `solved_now`, `save_state`, `load_state`
   and `hint` ({from, to or line, run}). `hint` must lead to the end from any state: the lamp, the glove,
-  and all tests rely on it.
+  and all tests rely on it. A level may name its own `kind` (Magnus's Nest: `nest` first, then `wish`).
 - A new spoken line needs a recording in `audio/voice` and an entry in `data/lines.json`.
 
 ## Traps in GDScript

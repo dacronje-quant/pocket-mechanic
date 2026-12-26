@@ -140,4 +140,4 @@ func tick(_dt: float) -> void:
 func finish() -> void:
 	_mag.jump()
 	Snd.play("sparkle")
-	if not Snd.silent: Snd.say("bench.magnus.%d" % (tier + 1))
+	thanks = "bench.magnus.%d" % (tier + 1)

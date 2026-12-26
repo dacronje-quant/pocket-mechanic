@@ -5,7 +5,7 @@ A puzzle story for children of 4 to 10, made with Godot 4.7. It runs in a browse
 
 **Play:** <https://dacronje-quant.github.io/pocket-mechanic/>
 
-- 8 machines with 41 rooms, and 3 sizes of puzzle in every room: 340 puzzles of 32 kinds.
+- 8 machines with 41 rooms, and 3 sizes of puzzle in every room: 369 puzzles of 33 kinds.
   Who comes back to a finished room finds a new one
 - A spoken story in 31 scenes, with Nana, Kip, Tess and a very vain magpie
 - No reading needed, no way to lose, no ads, nothing to buy, nothing online

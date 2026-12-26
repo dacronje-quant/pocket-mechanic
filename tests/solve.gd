@@ -27,7 +27,7 @@ func _no(id: String, i: int, why: String) -> void:
 func _try(q: Dictionary, lv: Dictionary, i: int) -> void:
 	var set_room := RoomSet.new("clock")
 	add_child(set_room)
-	var p: Puzzle = (load("res://puzzles/%s.gd" % q.kind) as GDScript).new()
+	var p: Puzzle = (load("res://puzzles/%s.gd" % lv.get("kind", q.kind)) as GDScript).new()
 	set_room.add_child(p)
 	p.start(lv.duplicate(true), i, set_room)
 	var won := [0]
@@ -55,6 +55,6 @@ func _try(q: Dictionary, lv: Dictionary, i: int) -> void:
 		await get_tree().process_frame
 	if not p.done: _no(q.id, i, "not solved in %d steps" % steps)
 	elif won[0] != 1: _no(q.id, i, "said solved %d times" % won[0])
-	print("%s %d %-9s %3d steps  slowest hint %d ms" % [q.id, i, q.kind, steps, slow / 1000])
+	print("%s %d %-9s %3d steps  slowest hint %d ms" % [q.id, i, lv.get("kind", q.kind), steps, slow / 1000])
 	set_room.queue_free()
 	await get_tree().process_frame

@@ -71,7 +71,7 @@ def good(live, outs):
     return True
 
 
-def level(pegs, tray, sol, outs, power=0, turn=1):
+def level(pegs, tray, sol, outs, power=0, turn=1, only=False):
     """pegs: (x, y, front, back) with 0 for empty; tray: [front, back]; sol: peg -> tray index"""
     pegs = [(round(p[0], 3), round(p[1], 3), *(list(p[2:]) + [0, 0])[:2]) for p in pegs]
     fixed = {i: (p[2], p[3]) for i, p in enumerate(pegs) if p[2] or p[3]}
@@ -99,6 +99,7 @@ def level(pegs, tray, sol, outs, power=0, turn=1):
                 fillup(k + 1, f, used | {j})
 
     fillup(0, fixed, frozenset())
+    assert not only or len(wins) == 1, "more than one way"
     small = min(len(w) for w in wins)
     print("   gears: axles %d, tray %d, ways to win %d, fewest gears %d (ours %d)" % (len(empty), len(tray), len(wins), small, len(sol)))
     xs = [(p[0] - r(max(p[2], p[3], 8)), p[0] + r(max(p[2], p[3], 8)), p[1] - r(max(p[2], p[3], 8)), p[1] + r(max(p[2], p[3], 8))) for p in pegs]
@@ -171,12 +172,90 @@ def chain(r, teeth, holes, extra, whats):
 r_ = r
 
 
+def tree(r, links, teeth, holes, outs, decoys, turn=1):
+    """Shafts that hang on one another: links[i] = (shaft before, layer, from angle, to angle). teeth[i] is a list of
+    (front, back) to choose from. The missing gears can be put back in one way only, and nothing nearly catches."""
+    def go():
+        t = [r.choice(x) for x in teeth]; at = [(0, 0)]; joined = set()
+        for i, (b, l, lo, hi) in enumerate(links, 1):
+            assert t[b][l] and t[i][l]
+            at.append(out(at[b], t[b][l], t[i][l], r.uniform(lo, hi))); joined.add((b, i, l))
+        n = len(at); live = {0: float(turn)}
+        for i, (b, l, *_) in enumerate(links, 1): live[i] = -live[b] * t[b][l] / t[i][l]
+        for a in range(n):
+            for b in range(a + 1, n):
+                d = math.dist(at[a], at[b]); assert d > 1.0
+                for l in (0, 1):
+                    if t[a][l] and t[b][l] and (a, b, l) not in joined: assert d > r_(t[a][l] + t[b][l]) + .16
+                    for g in (t[a][l], t[b][l]): assert not g or d > r_(g) + .2
+        big = [r_(max(g)) for g in t]
+        assert max(p[0] + g for p, g in zip(at, big)) - min(p[0] - g for p, g in zip(at, big)) < 10.4
+        assert max(p[1] + g for p, g in zip(at, big)) - min(p[1] - g for p, g in zip(at, big)) < 4.1
+        o = []
+        for q, what, *wish in outs:
+            d = dict(peg=q, what=what)
+            if "speed" in wish:
+                d["speed"] = round(abs(live[q]), 4); assert .08 <= d["speed"] <= 1.6 and abs(d["speed"] - 1) > .2
+            if "dir" in wish: d["dir"] = 1 if live[q] > 0 else -1
+            o.append(d)
+        speeds = [d["speed"] for d in o if "speed" in d]
+        assert len(speeds) < 2 or max(speeds) > 1.9 * min(speeds)       # one sees which is the slow one
+        for a in o:
+            for b in o:
+                if a is not b: assert math.dist(at[a["peg"]], at[b["peg"]]) > 2.2
+        gone = [t[i] for i in holes]; more = [g for g in decoys if g not in gone]; assert len(set(gone)) == len(gone)
+        tray = gone + r.sample(more, min(len(more), max(1, 5 - len(gone)) if len(gone) > 1 else 2))
+        order = list(range(len(tray))); r.shuffle(order)
+        return level([(*p, *((0, 0) if i in holes else g)) for i, (p, g) in enumerate(zip(at, t))], [list(tray[i]) for i in order],
+                     {h: order.index(k) for k, h in enumerate(holes)}, o, turn=turn, only=True)
+    while True:
+        try: return go()
+        except (AssertionError, ValueError, ZeroDivisionError): pass
+
+
+F = [(8, 0), (12, 0), (16, 0), (20, 0)]
+B = [(0, 8), (0, 12), (0, 16), (0, 20)]
+TWO = [(a, b) for a in (8, 12, 16, 20) for b in (8, 12, 16, 20) if a != b]
+SLOW = [(a, b) for a, b in TWO if a > b]
+
+
+def fans(r):
+    """Two gears on one axle turn fast into slow; then a train of them, and a fast fan beside a slow one."""
+    return [[tree(r, [(0, 0, -10, 25), (1, 1, -35, 10)], [F[:2], SLOW, B[1:]], [1], [(2, "fan", "speed")], TWO),
+             tree(r, [(0, 0, 10, 40), (1, 0, -40, -10), (2, 1, 0, 30)], [F[:2], F[:3], SLOW, B[1:]], [3], [(3, "fan", "speed")], B)],
+            [tree(r, [(0, 0, 0, 30), (1, 1, -40, -5), (2, 1, 5, 40)], [F[:2], SLOW, B, B], [1, 2], [(3, "fan", "speed")], SLOW + B),
+             tree(r, [(0, 0, 100, 160), (0, 0, -10, 30), (2, 1, -30, 20)], [F[1:3], F[:3], SLOW, B[1:]], [1, 2], [(1, "star", "dir"), (3, "fan", "speed")], TWO[:6] + F)],
+            [tree(r, [(0, 0, 10, 40), (1, 1, -40, 0), (2, 0, 0, 40)], [F[:2], SLOW, [(b, a) for a, b in SLOW], F[1:]], [1, 2, 3], [(3, "fan", "speed")], TWO + F),
+             tree(r, [(0, 0, 10, 40), (1, 1, -60, -20), (1, 1, 20, 60), (2, 1, -10, 20)], [F[:2], SLOW, B, B, B], [1, 2, 3], [(3, "fan", "speed"), (4, "fan", "speed")], SLOW + B)]]
+
+
+def hands(r):
+    """The long hand and the short hand: one quick and one slow, or each its own way round."""
+    return [tree(r, [(0, 0, 0, 40), (1, 0, 10, 50), (1, 1, -60, -20), (3, 1, -20, 30)], [F[1:3], SLOW, F[:3], B, B[1:]], [1, 3, 4], [(2, "hands", "speed"), (4, "hand", "speed")], SLOW + B),
+            tree(r, [(0, 0, 20, 60), (1, 0, -10, 40), (0, 0, -60, -20), (3, 0, -20, 30), (4, 0, -10, 40)], [F[1:3], F, F[1:3], F, F, F[1:3]], [1, 3, 4], [(2, "hands", "dir"), (5, "hand", "dir")], F)]
+
+
+def faces(r):
+    """Clock faces that must all go the same way round."""
+    A = [(12, 0)]; big = [(20, 0)]; same = lambda *k: [(q, "face", "dir") for q in k]
+    def ok(l): return len({o["dir"] for o in l["out"]}) == 1
+    def tries(f):
+        while True:
+            l = f()
+            if ok(l): return l
+    return [[tree(r, [(0, 0, 130, 220), (1, 0, 160, 215), (0, 0, -40, 50), (3, 0, -30, 30)], [[(16, 0)], F[:3], A, F[:3], A], [1, 3], same(2, 4), F, -1),
+             tree(r, [(0, 0, 130, 220), (1, 0, 160, 215), (0, 0, 10, 60), (3, 0, 0, 30), (0, 0, -60, -10), (5, 0, -30, 0)], [big, F[:3], A, F[:3], A, F[:3], A], [1, 5], same(2, 4, 6), F)],
+            [tree(r, [(0, 0, 130, 160), (1, 0, 160, 215), (0, 0, 200, 230), (3, 0, 150, 200), (0, 0, 15, 60), (5, 0, -20, 30), (0, 0, -60, -20), (7, 0, 0, 40)],
+                  [big, F[:3], A, F[:3], A, F[:3], A, F[:3], A], [1, 5, 7], same(2, 4, 6, 8), F, s) for s in (-1, 1)]]
+
+
 def more():
     r = random.Random(6); A = (8, 12, 16); B = (12, 16, 20)
-    return {"1-1": [[chain(r, [B, A, B], [1], 1, "star") for _ in "ab"], [chain(r, [A[1:], B, A, B, B], [1, 3], 1, "star") for _ in "ab"],
+    return {"2-3": fans(random.Random(5)),
+            "1-1": [[chain(r, [B, A, B], [1], 1, "star") for _ in "ab"], [chain(r, [A[1:], B, A, B, B], [1, 3], 1, "star") for _ in "ab"],
                     [chain(r, [A[1:], B, A, A, B, B], [1, 2, 4], 1, "star") for _ in "ab"]],
-            "1-5": [[chain(r, [A[1:], A, A, B], [1, 2], 1, "hands") for _ in "ab"], [chain(r, [A[1:], B, A, B, A, B], [1, 2, 4], 1, "hands") for _ in "ab"], []],
-            "8-3": [[], [], [cathedral(r) for _ in "ab"]]}
+            "1-5": [[chain(r, [A[1:], A, A, B], [1, 2], 1, "hands") for _ in "ab"], [chain(r, [A[1:], B, A, B, A, B], [1, 2, 4], 1, "hands") for _ in "ab"], hands(random.Random(2))],
+            "8-3": [*faces(random.Random(4)), [cathedral(r) for _ in "ab"]]}
 
 
 def make():

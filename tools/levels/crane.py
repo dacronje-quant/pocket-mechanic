@@ -24,3 +24,6 @@ def one(r, n, to, lo, hi):
 def make():
     r = random.Random(4)
     return {"8-1": [one(r, 3, 2, 3, 4), one(r, 3, r.choice([0, 1]), 7, 7), one(r, 4, r.randrange(3), 13, 15)]}
+
+def more():
+    return {"8-1": [[], [one(random.Random(9), 3, 1, 6, 6)], []]}

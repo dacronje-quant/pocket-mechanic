@@ -109,10 +109,11 @@ func _fill(i: int) -> void:
 
 
 func _make(d: Dictionary, which: int, s: RoomSet, solve: bool, turn: int) -> Puzzle:
-	var p: Puzzle = (load("res://puzzles/%s.gd" % d.kind) as GDScript).new()
+	var l := Rooms.level(d.id, which, turn)
+	var p: Puzzle = (load("res://puzzles/%s.gd" % l.get("kind", d.kind)) as GDScript).new()
 	s.add_child(p)
 	p.kip = kip
-	p.start(Rooms.level(d.id, which, turn).duplicate(true), which, s, solve)
+	p.start(l.duplicate(true), which, s, solve)
 	return p
 
 
@@ -411,7 +412,7 @@ func _won() -> void:
 	var p := play
 	await wait(1.0)
 	if play != p or leaving: return
-	Snd.say("room.gold" if fresh and size > 0 else "room.fixed")
+	Snd.say(p.thanks if p.thanks != "" else "room.gold" if fresh and size > 0 else "room.fixed")
 	await wait(1.1)
 	if play != p or leaving: return
 	_buttons()

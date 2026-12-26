@@ -19,11 +19,12 @@ func _ready() -> void:
 		k.position = Vector3(-6.45, s.floor_y, 1.2)
 		k.scale = Vector3.ONE * 1.2
 		s.add_child(k)
-		var p: Puzzle = (load("res://puzzles/%s.gd" % d.kind) as GDScript).new()
+		var at := a[1].split(".")
+		var l := Rooms.level(a[0], int(at[0]), int(at[1]) if at.size() > 1 else 0)
+		var p: Puzzle = (load("res://puzzles/%s.gd" % l.get("kind", d.kind)) as GDScript).new()
 		s.add_child(p)
 		p.kip = k
-		var at := a[1].split(".")
-		p.start(Rooms.level(a[0], int(at[0]), int(at[1]) if at.size() > 1 else 0).duplicate(true), int(at[0]), s, a.size() > 2 and a[2] == "solved")
+		p.start(l.duplicate(true), int(at[0]), s, a.size() > 2 and a[2] == "solved")
 		if a.size() > 2 and a[2].is_valid_int():
 			for i in int(a[2]):
 				(p.hint().run as Callable).call()

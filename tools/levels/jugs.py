@@ -23,3 +23,9 @@ def make():
     return {"5-1": [one([5, 3, 2], [5, 0, 0], [-1, 3, 2], 2),
                     one([7, 4, 3], [7, 0, 0], [2, 4, -1], 5),
                     one([5, 3], [0, 0], [4, 3], 6, True)]}
+
+def more():
+    """A fair share for everyone, two at once, the classic of the eight, the five and the three, and one with four jugs."""
+    return {"5-1": [[one([6, 3, 2], [6, 0, 0], [2, 2, 2], 3), one([5, 4, 3], [3, 2, 2], [-1, 3, 3], 2)],
+                    [one([6, 4, 3], [6, 0, 0], [-1, 4, 1], 5), one([7, 5, 2], [7, 0, 0], [3, 4, -1], 4)],
+                    [one([8, 5, 3], [8, 0, 0], [4, 4, -1], 7), one([6, 5, 3, 2], [6, 0, 0, 0], [4, 1, 1, -1], 6)]]}

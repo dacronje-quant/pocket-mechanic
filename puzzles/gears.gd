@@ -117,7 +117,7 @@ func _out(o: Dictionary) -> void:
 				k.put(Vector3(cos(e), sin(e), 0), Basis(Vector3.BACK, e))
 				k.prism([Vector2(-0.17, -0.05), Vector2(0.17, -0.05), Vector2(0, 0.24)], -0.05, 0.05, 0.02)
 				k.put(Vector3.ZERO))
-		a.scale = Vector3.ONE * (Parts.gear_r(maxi(s.teeth[0], s.teeth[1])) + 0.3)
+		a.scale = Vector3.ONE * (maxf(Parts.gear_r(maxi(s.teeth[0], s.teeth[1])), 0.7) + 0.3)      # wide enough to be seen round a fan without its gear
 		a.scale.z = 1.0
 		if int(o.get("dir", 1)) < 0:
 			a.scale.x *= -1.0

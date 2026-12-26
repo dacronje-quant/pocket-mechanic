@@ -18,6 +18,7 @@ var pieces: Array[Piece] = []
 var held: Dictionary[int, Piece] = {}
 var history: Array = []
 var t := 0.0
+var thanks := ""       # a line of somebody's own to say when it is mended, in place of Nana's
 var won_t := 0.0       # seconds since it was solved
 
 
