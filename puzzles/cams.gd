@@ -1,11 +1,18 @@
 extends Puzzle
-## Shaped wheels turn under rods, and the rods lift whatever stands on them. Give every rod
-## the wheel that makes its dancer follow the wavy line. lv: {rods: [{cam, turn}], tray: [cam...],
-## skin: "stage" or "cups", spin: true when a tap may turn a wheel by a quarter}
+## Shaped wheels turn under rods, and the rods lift whatever stands on them. The card above each rod shows one
+## whole turn of the dance it wants. Every wheel wears a small card of the dance it makes, with a gold dot for each
+## bump, and draws its own line over the wanted one as soon as it is held under a rod. lv: {rods: [{cam, turn}],
+## tray: [cam...], skin: "stage" or "cups", spin: true when a tap may turn a wheel by a quarter}
 
 const CAMS := ["round", "egg", "bean", "clover", "snail", "square"]
 const COL := ["#fff1d0", "#e8604c", "#4fb3c9", "#8bbf4d", "#b07ad0", "#f0913c"]
-const Y := -0.75
+const Y := -0.35
+const ROD := 0.4
+const CARD := 2.86           # how high the cards hang
+const HILL := 0.66           # and how high the lines on them climb
+## Where a wheel's bumps are, and where its line begins so that no hill is cut in two
+const BUMPS := [[], [0.0], [0.0, PI], [0.0, TAU / 3, TAU * 2 / 3], [TAU * 0.88], [0.0]]
+const FROM := [0.0, -PI, -PI / 2, -PI / 3, 0.0, -PI]
 const BASE := 0.62
 const LIFT := 0.62
 
@@ -13,7 +20,10 @@ var on: Array = []           # the piece on each rod
 var _x: Array[float] = []
 var _rods: Array[Node3D] = []
 var _figs: Array[Node3D] = []
-var _dots: Array[MultiMeshInstance3D] = []
+var _beads: Array[MeshInstance3D] = []
+var _mine: Array[MeshInstance3D] = []      # the line of the wheel that is there, or held there
+var _keys: Array[String] = []
+var _turns: Array[MeshInstance3D] = []     # a round arrow: the right wheel, it only wants a tap
 var _rings: Array[MeshInstance3D] = []
 var _lamps: Array[Parts.Lamp] = []
 var _h: Array[float] = []
@@ -44,8 +54,23 @@ static func wheel(cam: int) -> MeshInstance3D:
 		k.mat(COL[cam]).prism(p, -0.16, 0.16, 0.05)
 		k.mat("gold").disc(0.24, -0.2, 0.22, 0.04)
 		k.mat("iron").disc(0.09, 0.2, 0.26, 0.02)
-		k.mat("cream")
-		k.bolt(Vector3(0, BASE * 0.72, 0.16), 0.07))
+		k.mat("glow:#ffd35c")
+		for b: float in BUMPS[cam]:
+			var q := Vector2.from_angle(b + PI / 2) * (BASE + LIFT - 0.2)
+			k.ball(Vector3(q.x, q.y, 0.17), 0.1, Vector3(1, 1, 0.5), 6, 14))
+
+
+## One turn of a wheel as a line, drawn on a card for `want`. `ahead`: how many quarters it is out of step.
+static func line(cam: int, want: int, ahead: int, wide: float, high: float, thick: float, color: String, dots := false) -> MeshInstance3D:
+	return Kit.once("camline%s" % [[cam, want, ahead, wide, high, color]], func(k: Kit) -> void:
+		var l := PackedVector3Array()
+		for i in 73:
+			l.append(Vector3((i / 72.0 - 0.5) * wide, (lift(cam, i / 72.0 * TAU + FROM[want] + ahead * PI / 2) - 0.5) * high, 0))
+		k.mat("plain:" + color).tube(l, thick, 8)
+		if dots:
+			k.mat("plain:#ffc21e")
+			for b: float in BUMPS[cam]:
+				k.ball(Vector3((fposmod((b - FROM[want]) / TAU, 1.0) - 0.5) * wide, 0.5 * high, thick), thick * 1.75, Vector3.ONE, 6, 12), false)
 
 
 func build() -> void:
@@ -66,40 +91,59 @@ func build() -> void:
 		peg.position = Vector3(x, Y, 0)
 		add_child(peg)
 		var rod := Kit.once("camrod", func(k: Kit) -> void:
-			k.mat("steel").post(0.07, 0.07, 0.1, 1.75, 0.02, 12)
+			k.mat("steel").post(0.07, 0.07, 0.1, ROD, 0.02, 12)
 			k.mat("brass").disc(0.13, -0.12, 0.12, 0.03, 18)
 			k.box(Vector3(0, 0.1, 0), Vector3(0.12, 0.2, 0.16), 0.03)
-			k.mat("darkwood").post(0.42, 0.38, 1.7, 1.82, 0.03, 22))
+			k.mat("darkwood").post(0.42, 0.38, ROD - 0.05, ROD + 0.07, 0.03, 22))
 		add_child(rod)
 		_rods.append(rod)
 		var fig := figure(lv.skin, i)
 		rod.add_child(fig)
-		fig.position.y = 1.82
+		fig.position.y = ROD + 0.07
+		fig.scale = Vector3.ONE * 0.9
 		_figs.append(fig)
-		add_child(Kit.once("camwindow%s" % _w, func(k: Kit) -> void:
-			k.mat("plain:#1f1a26").box(Vector3(0, 1.98, -0.42), Vector3(_w - 0.35, 2.3, 0.08), 0.03)))
-		get_child(-1).position.x = x
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Kit.once("wavedot", func(k: Kit) -> void: k.mat("glow:#ffd35c").ball(Vector3.ZERO, 0.05, Vector3.ONE, 5, 8), false).mesh
-		mm.instance_count = 34
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.position = Vector3(x, 0, -0.3)
-		add_child(mi)
-		_dots.append(mi)
-		var l := Parts.Lamp.new("#7dff8a", 0.12, 6.0)
-		l.position = Vector3(x, 3.38, -0.2)
+		add_child(Kit.once("camcard%s" % _w, func(k: Kit) -> void:
+			k.mat("gold").box(Vector3(0, 0, -0.1), Vector3(_w - 0.2, 1.2, 0.08), 0.05)
+			k.mat("plain:#1f1a26").box(Vector3(0, 0, -0.05), Vector3(_w - 0.32, 1.08, 0.08), 0.03)))
+		get_child(-1).position = Vector3(x, CARD, 0)
+		var cam := int(lv.rods[i].cam)
+		var want := line(cam, cam, 0, _w - 0.62, HILL, 0.075, "#d9c9ab", true)
+		want.position = Vector3(x, CARD, 0.05)
+		add_child(want)
+		var bead := Kit.once("cambead", func(k: Kit) -> void: k.mat("glow:#ffffff").ball(Vector3.ZERO, 0.12, Vector3.ONE, 8, 14))
+		add_child(bead)
+		_beads.append(bead)
+		_mine.append(null)
+		var arrow := Kit.once("camturn", func(k: Kit) -> void:
+			var l := PackedVector3Array()
+			for j in 25: l.append(Vector3(cos(deg_to_rad(215.0 - j * 10.0)), sin(deg_to_rad(215.0 - j * 10.0)), 0) * 0.62)
+			k.mat("plain:#ffffff").tube(l, 0.075, 8)
+			k.prism(PackedVector2Array([Vector2(0.3, -0.3), Vector2(0.86, -0.18), Vector2(0.5, -0.68)]), -0.04, 0.04, 0.02))
+		arrow.position = Vector3(x, Y, 0.45)
+		add_child(arrow)
+		_turns.append(arrow)
+		_keys.append("")
+		var l := Parts.Lamp.new("#7dff8a", 0.14, 6.0)
+		l.position = Vector3(x + _w * 0.5 - 0.14, CARD + 0.56, 0.1)
 		add_child(l)
 		_lamps.append(l)
 	var list: Array[Piece] = []
 	for c: Array in lv.tray:
 		var holder := wheel(int(c[0]))
-		var p := add_piece(holder, int(c[0]), 0.85, 0.62)
+		var p := add_piece(holder, int(c[0]), 1.15, 0.5)
 		p.spin_free = true
+		var tag := Kit.once("camtag", func(k: Kit) -> void:
+			k.mat("gold").box(Vector3(0, 0, -0.06), Vector3(1.62, 0.86, 0.06), 0.05)
+			k.mat("plain:#1f1a26").box(Vector3(0, 0, -0.02), Vector3(1.5, 0.74, 0.06), 0.03))
+		tag.position = Vector3(0, -1.36, 2.2)
+		tag.scale = Vector3.ONE * 1.45
+		tag.add_child(line(p.kind, p.kind, 0, 1.26, 0.44, 0.06, "#d9c9ab", true))
+		tag.get_child(-1).position.z = 0.05
+		p.add_child(tag)
+		p.set_meta("tag", tag)
 		p.set_meta("turn", int(c[1]))
 		list.append(p)
-	lay_out(list, 0.4)
+	lay_out(list, 1.0)      # each stands on its card
 
 
 ## Who stands on the rods.
@@ -166,7 +210,8 @@ func picked(p: Piece) -> void:
 		p.slot = null
 
 
-func drop(p: Piece, q: Vector2) -> bool:
+## The rod a finger is nearest to, or -1.
+func _under(q: Vector2) -> int:
 	var best := -1
 	var near := 1.5
 	for i in _x.size():
@@ -174,6 +219,11 @@ func drop(p: Piece, q: Vector2) -> bool:
 		if d < near:
 			near = d
 			best = i
+	return best
+
+
+func drop(p: Piece, q: Vector2) -> bool:
+	var best := _under(q)
 	if best < 0:
 		p.remove_meta("told")
 		return false
@@ -182,6 +232,7 @@ func drop(p: Piece, q: Vector2) -> bool:
 	p.remove_meta("told")
 	_put(p, best)
 	Snd.play("clunk")
+	if _right(best): Snd.note(4 + best, "bell")
 	check()
 	return true
 
@@ -202,6 +253,7 @@ func tap_piece(p: Piece) -> void:
 		remember()
 		p.set_meta("turn", posmod(int(p.get_meta("turn")) + 1, 4))
 		Snd.play("ratchet")
+		if _right(p.slot): Snd.note(4 + int(p.slot), "bell")
 		check()
 	else:
 		super(p)
@@ -258,17 +310,37 @@ func tick(dt: float) -> void:
 		_lamps[i].on = right
 		_rings[i].visible = p == null and not done
 		Parts.shine(_rings[i], 0.55 + 0.25 * sin(t * 3.0 + i))
-		# the line it should follow runs past from right to left; the dancer is in the middle
-		var mm := _dots[i].multimesh
-		var half := (_w - 0.5) * 0.5
-		for d in mm.instance_count:
-			var u := (float(d) / (mm.instance_count - 1)) * 2.0 - 1.0
-			var y := Y + BASE + 0.13 + _want(i, _a + u * 2.4) * LIFT + 1.82 + 0.62
-			mm.set_instance_transform(d, Transform3D(Basis().scaled(Vector3.ONE * (1.7 if absf(u) < 0.05 else 1.0)), Vector3(u * half, y, 0)))
+		# the white bead runs along the wanted line, as high as the dancer should be
+		var from: float = FROM[int(lv.rods[i].cam)]
+		var u := fposmod((_a + int(lv.rods[i].turn) * PI / 2 - from) / TAU, 1.0)
+		_beads[i].position = Vector3(_x[i] + (u - 0.5) * (_w - 0.62), CARD + (_want(i, _a) - 0.5) * HILL, 0.2)
+		var there: Piece = p
+		for h: Piece in held.values():
+			if _under(Vector2(h.goal.x, h.goal.y)) == i: there = h
+		_draw(i, there)
+		_turns[i].visible = p != null and not _right(i) and p.kind == int(lv.rods[i].cam) and not done
+		_turns[i].rotation.z = -0.3 * maxf(0.0, sin(t * 4.0))
+	for p in pieces:
+		(p.get_meta("tag") as Node3D).visible = p.slot == null and not done
 	if not done:
 		for p in pieces:
 			if p.slot == null:
 				p.body.rotation.z = lerp_angle(p.body.rotation.z, sin(t + p.home.x) * 0.1, 0.1)
+
+
+func _draw(i: int, p: Piece) -> void:
+	var cam := int(lv.rods[i].cam)
+	# another wheel altogether shows the picture from its own card
+	var ahead := posmod(int(p.get_meta("turn")) - int(lv.rods[i].turn), 4) if p and p.kind == cam else 0
+	var key := "%d %d" % [p.kind, ahead] if p else ""
+	if key == _keys[i]: return
+	_keys[i] = key
+	if _mine[i]: _mine[i].queue_free()
+	_mine[i] = null
+	if p == null: return
+	_mine[i] = line(p.kind, p.kind, ahead, _w - 0.62, HILL, 0.066, COL[p.kind])
+	_mine[i].position = Vector3(_x[i], CARD, 0.13)
+	add_child(_mine[i])
 
 
 func finish() -> void:
